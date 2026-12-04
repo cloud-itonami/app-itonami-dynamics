@@ -281,13 +281,21 @@ evidence cannot relabel the whole model as measured.
 ;; => {:status :unobserved, :applied {}, :assumptions-retained [...]}
 ```
 
-Regenerate and validate the six-model XMILE document:
+Regenerate and validate the six-model XMILE document from the pinned
+`kotoba-lang/kotoba` monorepo (`d42d092203eac885f4fccce8ce4b0fb97e49b400`) and
+pinned `kotoba-lang/org-babashka-nbb` engine
+(`1675e6aab65d5a99e37840cc5012bc2eca6f4a07`) with zero file conversion and no
+JVM or pre-existing local sibling checkouts required (requires Node.js 22+ and
+`pnpm`; `tools/kotoba_classpath.sh` installs the pinned
+`import-meta-resolve@4.2.0` runtime dependency via `pnpm` using
+`tools/engine-deps/pnpm-lock.yaml`):
 
 ```bash
-kbb -Sdeps '{:paths ["src" "examples"]
-                  :deps {io.github.kotoba-lang/org-oasis-open-xmile
-                         {:local/root "../org-oasis-open-xmile"}}}' \
-  -M -m generate-kotoba-network-effect
+KOTOBA_CP="$(./tools/kotoba_classpath.sh --fetch)"
+KBB_NO_STDLIB=1 KBB_ENGINE=.kotoba-deps/org-babashka-nbb/cli.js \
+  .kotoba-deps/kotoba/bin/kbb --backend sci \
+  --classpath "src:examples:${KOTOBA_CP}" \
+  -m generate-kotoba-network-effect
 ```
 
 **`dynamics.sysml` also has a second, distinct generic shape**: `fleet-model` +
@@ -320,19 +328,36 @@ keeping "not applicable" structurally distinct from "measured and failing"):
 
 ## Test
 
+Prerequisites: Node.js 22+ and `pnpm` (used by both CI and
+`tools/kotoba_classpath.sh --fetch` to install the pinned
+`import-meta-resolve@4.2.0` runtime dependency from
+`tools/engine-deps/pnpm-lock.yaml`; no `npm` fallback).
+
 ```bash
-# Current dsl-core source authority is .kotoba; use the sibling standards
-# libraries while their pinned dsl-core dependency supplies the compiled CLJ
-# validation surface.
-kbb -Sdeps '{:deps {io.github.kotoba-lang/org-oasis-open-xmile
-                        {:local/root "../org-oasis-open-xmile"}
-                        io.github.kotoba-lang/org-omg-sysmlv2
-                        {:local/root "../org-omg-sysmlv2"}}}' \
-  -M:test -e "(require 'dynamics.core-test 'dynamics.xmile-test 'dynamics.sysml-test)
-              (let [r (clojure.test/run-tests 'dynamics.core-test
-                                              'dynamics.xmile-test
-                                              'dynamics.sysml-test)]
-                (System/exit (+ (:fail r) (:error r))))"
+# Fetch the pinned kotoba-lang/kotoba monorepo
+# (SHA d42d092203eac885f4fccce8ce4b0fb97e49b400: bin/kbb, org.oasisOpen.xmile,
+# org.omg.sysmlv2, kotoba.dslCore + transitive runtime :local/root deps) and
+# pinned kotoba-lang/org-babashka-nbb engine
+# (SHA 1675e6aab65d5a99e37840cc5012bc2eca6f4a07), install pinned
+# import-meta-resolve@4.2.0 via pnpm, then run all 4 test suites directly
+# with zero extension conversion (matches .github/workflows/ci.yml).
+KOTOBA_CP="$(./tools/kotoba_classpath.sh --fetch)"
+KBB_NO_STDLIB=1 KBB_ENGINE=.kotoba-deps/org-babashka-nbb/cli.js \
+  .kotoba-deps/kotoba/bin/kbb --backend sci \
+  --classpath "src:test:${KOTOBA_CP}" \
+  test/run_tests.cljc
+
+# With existing pinned sibling checkouts ../kotoba and ../org-babashka-nbb
+# (exact GitHub Actions CI layout):
+# ./tools/kotoba_classpath.sh --install-engine-deps ../org-babashka-nbb
+# KOTOBA_CP="$(./tools/kotoba_classpath.sh ../kotoba)"
+# KBB_NO_STDLIB=1 KBB_ENGINE=../org-babashka-nbb/cli.js \
+#   ../kotoba/bin/kbb --backend sci \
+#   --classpath "src:test:${KOTOBA_CP}" test/run_tests.cljc
+
+# EDN, provenance, and regional/Tier B audits:
+bb test/examples_edn_check.cljc
+bb test/provenance_check.cljc
 ```
 
 ## The scalar decision core in Kotoba
@@ -345,7 +370,7 @@ library underneath it: `pow` is reconstructed from the compiler's bounded
 exp/log intrinsics rather than `Math/pow`/`js/Math.pow`, which was the one
 place this library rested on a runtime's numerics.
 
-`src/dynamics/core.cljk` remains the **reference implementation and the load
+`src/dynamics/core.cljc` remains the **reference implementation and the load
 path** -- it is what consumers require, because a `.cljc` is what a JVM and a
 JS runtime can both `require`. When the two disagree about a number, **the
 kernel is right and the `.cljc` is what gets fixed.**

@@ -14,24 +14,67 @@ jobs:
           path: dynamics
       - uses: actions/checkout@v4
         with:
-          repository: kotoba-lang/org-oasis-open-xmile
-          path: org-oasis-open-xmile
+          repository: kotoba-lang/kotoba
+          # Pinned KotobaSpec monorepo commit replacing the removed standalone
+          # org-oasis-open-xmile, org-omg-sysmlv2, and dsl-core repositories.
+          # Includes bin/kbb, the 3 direct libraries, and their complete
+          # transitive runtime :local/root deps from deps.edn (no Amu alias).
+          ref: d42d092203eac885f4fccce8ce4b0fb97e49b400
+          sparse-checkout: |
+            bin
+            lib/org.oasisOpen.xmile
+            lib/org.omg.sysmlv2
+            lib/kotoba.dslCore
+            lib/kotoba.coll
+            lib/kotoba.text
+            lib/kotoba.test
+            lib/kotoba.spec
+            lib/kotoba.error
+            lib/kotoba.bytes
+            lib/kotoba.process
+            lib/kotoba.io
+            lib/kotoba.set
+            lib/kotoba.walk
+          path: kotoba
       - uses: actions/checkout@v4
         with:
-          repository: kotoba-lang/org-omg-sysmlv2
-          path: org-omg-sysmlv2
-      - uses: actions/checkout@v4
+          repository: kotoba-lang/org-babashka-nbb
+          # Pinned KotobaSpec SCI-on-Node engine with native .cljk/.cljc
+          # classpath resolution (zero file conversion or extension renaming).
+          ref: 1675e6aab65d5a99e37840cc5012bc2eca6f4a07
+          path: org-babashka-nbb
+      - uses: pnpm/action-setup@v4
         with:
-          repository: kotoba-lang/dsl-core
-          path: dsl-core
-          # pinned: dsl-core's main has since migrated kotoba.dsl.problem to
-          # .kotoba (no longer directly nbb-requireable); this is the SHA
-          # org-oasis-open-xmile/org-omg-sysmlv2's own deps.edn still pin,
-          # which still carries the working .cljc.
-          ref: ac8554fe4c29dc55fc78a850044888dfcc4e1e8b
+          version: "10.18.2"
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-      - run: npm install -g nbb
-      - working-directory: dynamics
-        run: nbb --classpath "src:test:../org-oasis-open-xmile/src:../org-omg-sysmlv2/src:../dsl-core/src" test/run_tests.cljk
+          node-version: "22"
+      - name: Install pinned org-babashka-nbb runtime dependency (pnpm)
+        working-directory: dynamics
+        run: ./tools/kotoba_classpath.sh --install-engine-deps ../org-babashka-nbb
+      - name: Install Babashka (bb) for EDN and provenance audits
+        run: |
+          set -euo pipefail
+          BB_VERSION="1.12.218"
+          case "$(uname -s)-$(uname -m)" in
+            Linux-x86_64)  bbos=linux-amd64-static ;;
+            Linux-aarch64) bbos=linux-aarch64-static ;;
+            *) echo "Unsupported runner arch: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+          esac
+          mkdir -p "$RUNNER_TEMP/bb/bin"
+          curl -sSfL "https://github.com/babashka/babashka/releases/download/v${BB_VERSION}/babashka-${BB_VERSION}-${bbos}.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/bb/bin" bb
+          echo "$RUNNER_TEMP/bb/bin" >> "$GITHUB_PATH"
+      - name: Run all 4 test suites (pinned kbb --backend sci, zero conversion)
+        working-directory: dynamics
+        env:
+          KBB_NO_STDLIB: "1"
+          KBB_ENGINE: ../org-babashka-nbb/cli.js
+        run: |
+          KOTOBA_CP="$(./tools/kotoba_classpath.sh ../kotoba)"
+          ../kotoba/bin/kbb --backend sci --classpath "src:test:${KOTOBA_CP}" test/run_tests.cljc
+      - name: Run EDN & provenance audits (bb)
+        working-directory: dynamics
+        run: |
+          bb test/examples_edn_check.cljc
+          bb test/provenance_check.cljc

@@ -22,11 +22,29 @@
    takes an already-built `xmile-model-ns` map of those 3 namespaces' public
    fns, the same 'host injects its dependencies' pattern org-oasis-open-xmile
    itself uses for XML parsing, so this namespace has zero hard dependency
-   edge of its own).")
+   edge of its own)."
+  (:require [dynamics.provenance :as prov]))
 
 (defn- round [x]
   #?(:cljs (js/Math.round x)
      :clj (Math/round (double x))))
+
+(defn- assert-valid-xmile-provenance!
+  "Fail closed if a caller attaches bogus, contradictory, or unbacked
+   `:measured` / `:observed` provenance to an XMILE model (NEG-2838-04).
+   Delegates to `dynamics.provenance/validate-output-provenance!` whenever
+   `params` carries any provenance claim."
+  [model-fn params]
+  (when (and (map? params) (:has-any-claim? (prov/collect-tag-claims params)))
+    (try
+      (prov/validate-output-provenance! params)
+      (catch #?(:clj clojure.lang.ExceptionInfo :cljs js/Error) e
+        (let [data (ex-data e)
+              code (:error/code data)
+              msg (if (= :invalid-provenance-tag code)
+                    (str model-fn ": invalid provenance tag")
+                    (str model-fn ": scenario or coefficient-free parameters cannot be labeled as measured/observed"))]
+          (throw (ex-info msg data)))))))
 
 (defn acquisition-model
   "Build a real XMILE model (via the `xmile-model-ns` map of {:model
@@ -54,8 +72,9 @@
    :sim-days           simulation horizon, in the same time unit as inflow-rate
    opts (optional)     :dt (default 1.0), :method (default :rk4)"
   [xmile-model-ns {:keys [name inflow-rate conversion-rate initial-stock sim-days]
-                    :or {}}
+                    :as params}
    & [{:keys [dt method] :or {dt 1.0 method :rk4}}]]
+  (assert-valid-xmile-provenance! "acquisition-model" params)
   (let [{:keys [model sim-specs aux flow stock add-variable]} xmile-model-ns]
     (-> (model name {:xmile/sim-specs (sim-specs 0.0 (double sim-days) {:xmile/dt dt :xmile/method method})})
         (add-variable (aux "Inflow_Rate" (str (double inflow-rate))))
@@ -82,8 +101,9 @@
                     change already computed from 2 real observations
    :sim-years      simulation horizon in years
    opts (optional)  :dt (default 0.1) :method (default :rk4)"
-  [xmile-model-ns {:keys [name initial-stock annual-rate sim-years]}
+  [xmile-model-ns {:keys [name initial-stock annual-rate sim-years] :as params}
    & [{:keys [dt method] :or {dt 0.1 method :rk4}}]]
+  (assert-valid-xmile-provenance! "percentage-rate-model" params)
   (let [{:keys [model sim-specs aux flow stock add-variable]} xmile-model-ns]
     (-> (model name {:xmile/sim-specs (sim-specs 0.0 (double sim-years) {:xmile/dt dt :xmile/method method})})
         (add-variable (aux "Annual_Rate" (str (double annual-rate))))
@@ -135,8 +155,10 @@
    :initial-adopters  real number, the stock's real starting value
    :sim-time       simulation horizon, in the caller's chosen time unit
    opts (optional)  :dt (default 1.0) :method (default :rk4)"
-  [xmile-model-ns {:keys [name market-size p-coefficient q-coefficient initial-adopters sim-time]}
+  [xmile-model-ns {:keys [name market-size p-coefficient q-coefficient initial-adopters sim-time]
+                    :as params}
    & [{:keys [dt method] :or {dt 1.0 method :rk4}}]]
+  (assert-valid-xmile-provenance! "bass-diffusion-model" params)
   (let [{:keys [model sim-specs aux flow stock add-variable]} xmile-model-ns]
     (-> (model name {:xmile/sim-specs (sim-specs 0.0 (double sim-time) {:xmile/dt dt :xmile/method method})})
         (add-variable (aux "Market_Size" (str (double market-size))))
@@ -216,6 +238,7 @@
 
    Time unit is years. opts: :dt (default 0.05), :method (default :rk4)."
   [xmile-model-ns params & [{:keys [dt method] :or {dt 0.05 method :rk4}}]]
+  (assert-valid-xmile-provenance! "network-effect-barrier-model" params)
   (require-network-effect-params! params)
   (let [{:keys [model sim-specs aux flow stock add-variable]} xmile-model-ns
         p params
@@ -530,7 +553,12 @@
         candidate-keys [:developer-network-coefficient :stack-network-coefficient
                         :node-demand-coefficient :entrant-replication-throughput
                         :entrant-cost-per-unit]
-        retained (vec (remove #(contains? applied %) candidate-keys))]
+        retained (vec (remove #(contains? applied %) candidate-keys))
+        parameter-provenance (into {}
+                                   (for [k candidate-keys]
+                                     [k (if (contains? applied k)
+                                          :measured
+                                          :scenario-pending-data)]))]
     {:status (cond
                (empty? applied) :unobserved
                (empty? retained) :calibrated
@@ -538,7 +566,127 @@
      :calibrated-params (merge params applied)
      :applied applied
      :assumptions-retained retained
+     :parameter-provenance parameter-provenance
+     :output-provenance (if (seq retained) :scenario-pending-data :scenario)
      :calibrations calibrations}))
+
+(defn- extract-collection-entries [v]
+  (cond
+    (nil? v) []
+    (map? v) (vec (vals v))
+    (sequential? v) (vec v)
+    (set? v) (vec v)
+    :else [v]))
+
+(defn- merge-projection-provenance-candidate
+  "Combine wrapper provenance claims and nested `:output` body claims into a
+   single candidate map for `dynamics.provenance/enforce-output-provenance`
+   without allowing either layer to overwrite or mask any tag, flag, status,
+   non-empirical source, invalid as-of, or parameter/input entry on the other."
+  [{:keys [output claimed-tag source as-of assumptions-retained] :as spec}]
+  (let [base (if (map? output) output {:value output})
+        wrapper (dissoc (if (map? spec) spec {}) :output :strict?)
+        wrap-claims (prov/collect-tag-claims wrapper)
+        wrap-tag-vals (cond-> (mapv second (:present-tags wrap-claims))
+                        (some? claimed-tag) (conj claimed-tag))
+        wrap-invalid (filterv #(not (contains? prov/valid-output-tags %)) wrap-tag-vals)
+        wrap-measured (filterv #(contains? prov/measured-tags %) wrap-tag-vals)
+        wrap-scenario (filterv #(contains? prov/scenario-tags %) wrap-tag-vals)
+        base-src (or (:source base) (get-in base [:measured-provenance :source]))
+        wrap-src (or source (:source wrapper) (get-in wrapper [:measured-provenance :source]))
+        eff-src (cond
+                  (and (some? base-src) (not (prov/empirical-source? base-src))) base-src
+                  (and (some? wrap-src) (not (prov/empirical-source? wrap-src))) wrap-src
+                  :else (or wrap-src base-src))
+        base-as-of (or (:as-of base) (:model/as-of base) (get-in base [:measured-provenance :as-of]))
+        wrap-as-of (or as-of (:as-of wrapper) (:model/as-of wrapper) (get-in wrapper [:measured-provenance :as-of]))
+        eff-as-of (cond
+                    (and (some? base-as-of) (not (prov/valid-as-of? base-as-of))) base-as-of
+                    (and (some? wrap-as-of) (not (prov/valid-as-of? wrap-as-of))) wrap-as-of
+                    :else (or wrap-as-of base-as-of))
+        m1 (reduce (fn [acc k]
+                     (if (or (true? (get base k)) (true? (get wrapper k)))
+                       (assoc acc k true)
+                       acc))
+                   base
+                   prov/measured-boolean-keys)
+        m2 (reduce (fn [acc k]
+                     (if (or (boolean (get base k)) (boolean (get wrapper k)))
+                       (assoc acc k true)
+                       acc))
+                   m1
+                   prov/scenario-boolean-keys)
+        all-retained (vec (concat (when (seq (:assumptions-retained base))
+                                    (:assumptions-retained base))
+                                  (when (seq assumptions-retained)
+                                    assumptions-retained)))
+        m3 (cond-> m2
+             (some? eff-src) (assoc :source eff-src)
+             (some? eff-as-of) (assoc :as-of eff-as-of)
+             (seq all-retained) (assoc :assumptions-retained all-retained))
+        m4 (cond-> m3
+             (or (contains? wrapper :parameters) (contains? wrapper :inputs))
+             (assoc :parameters (into (extract-collection-entries (:parameters base))
+                                      (extract-collection-entries (:parameters wrapper)))
+                    :inputs (into (extract-collection-entries (:inputs base))
+                                  (extract-collection-entries (:inputs wrapper)))))
+        wrap-status (:status wrapper)
+        base-status (:status base)
+        m5 (cond
+             (and (some? wrap-status) (nil? base-status))
+             (assoc m4 :status wrap-status)
+
+             (and (some? wrap-status) (some? base-status) (not= wrap-status base-status))
+             (let [ws-claims (prov/collect-tag-claims {:status wrap-status})]
+               (cond-> m4
+                 (:has-measured-claim? ws-claims) (assoc :measured? true)
+                 (:has-scenario-claim? ws-claims) (assoc :scenario? true)))
+
+             :else m4)
+        with-wrap-keys (reduce (fn [acc [k v]]
+                                 (if (contains? acc k) acc (assoc acc k v)))
+                               m5
+                               (:present-tags wrap-claims))
+        with-claimed (cond
+                       (nil? claimed-tag) with-wrap-keys
+                       (nil? (:provenance/tag with-wrap-keys))
+                       (assoc with-wrap-keys :provenance/tag claimed-tag)
+                       :else with-wrap-keys)
+        after-claims (prov/collect-tag-claims with-claimed)]
+    (cond-> with-claimed
+      (and (seq wrap-invalid) (empty? (:invalid-tag-entries after-claims)))
+      (assoc :provenance/tag (first wrap-invalid))
+
+      (and (seq wrap-measured) (not (:has-measured-claim? after-claims)))
+      (assoc :measured? true)
+
+      (and (seq wrap-scenario) (not (:has-scenario-claim? after-claims)))
+      (assoc :scenario? true))))
+
+(defn tag-projection-output
+  "Attach a fail-closed per-output provenance tag to a simulation projection
+   (`project` or `network-effect-summary` output) per AWAI-2838 / NEG-2838-04.
+
+   Accepts `{:output ... :claimed-tag ... :source ... :as-of ... :scenario? ...
+   :assumption? ... :estimate? ... :coefficient-free? ... :unmeasured? ...
+   :assumptions-retained ... :parameters ... :inputs ... :strict? ...}`.
+   Evaluates BOTH the wrapper and the nested `:output` body through
+   `dynamics.provenance/enforce-output-provenance` (or
+   `dynamics.provenance/validate-output-provenance!` when `:strict? true`).
+   Rejects bogus or contradictory tags and relabels fail-closed to
+   `:scenario-pending-data`, stripping all measured/observed assertions."
+  [{:keys [strict?] :as spec}]
+  (let [candidate (merge-projection-provenance-candidate spec)]
+    (if strict?
+      (prov/validate-output-provenance! candidate)
+      (prov/enforce-output-provenance candidate))))
+
+(defn validate-projection-output!
+  "Strict fail-closed validator for a simulation projection wrapper+output map.
+   Delegates to `tag-projection-output` with `:strict? true` (throws `ex-info`
+   on any AWAI-2838 / NEG-2838-04 violation)."
+  [spec]
+  (tag-projection-output (assoc spec :strict? true)))
 
 (defn crossing-year
   "First simulated time at which the stock's series crosses `threshold` in
