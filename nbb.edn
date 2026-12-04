@@ -3,8 +3,8 @@
 ;; Clojure/ClojureScript (clojure.test/cljs.test, clojure.edn, clojure.pprint);
 ;; external standard libraries from the pinned kotoba-lang/kotoba monorepo
 ;; (SHA d42d092203eac885f4fccce8ce4b0fb97e49b400: lib/org.oasisOpen.xmile,
-;; lib/org.omg.sysmlv2, lib/kotoba.dslCore, lib/kotoba.coll, lib/kotoba.text)
-;; are staged via `./tools/prepare_kotoba_deps.sh` and supplied via
-;; `--classpath` (see .github/workflows/ci.yml and README.md) so nbb never
-;; triggers host Java dependency resolution on a normal checkout.
+;; lib/org.omg.sysmlv2, lib/kotoba.dslCore + transitive runtime :local/root deps)
+;; are supplied directly via `--classpath` to pinned `bin/kbb --backend sci`
+;; (`KBB_NO_STDLIB=1`, `KBB_ENGINE=<org-babashka-nbb@1675e6aab65d5a99e37840cc5012bc2eca6f4a07>/cli.js`)
+;; with zero extension conversion (see .github/workflows/ci.yml and README.md).
 {:paths ["src"]}

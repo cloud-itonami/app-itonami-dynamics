@@ -282,12 +282,17 @@ evidence cannot relabel the whole model as measured.
 ```
 
 Regenerate and validate the six-model XMILE document from the pinned
-`kotoba-lang/kotoba` monorepo libraries (`d42d092203eac885f4fccce8ce4b0fb97e49b400`,
-no JVM or pre-existing local sibling checkouts required):
+`kotoba-lang/kotoba` monorepo (`d42d092203eac885f4fccce8ce4b0fb97e49b400`) and
+pinned `kotoba-lang/org-babashka-nbb` engine
+(`1675e6aab65d5a99e37840cc5012bc2eca6f4a07`) with zero file conversion and no
+JVM or pre-existing local sibling checkouts required:
 
 ```bash
-./tools/prepare_kotoba_deps.sh
-nbb --classpath "src:examples:.kotoba-deps/cljc-src" -m generate-kotoba-network-effect
+KOTOBA_CP="$(./tools/kotoba_classpath.sh --fetch)"
+KBB_NO_STDLIB=1 KBB_ENGINE=.kotoba-deps/org-babashka-nbb/cli.js \
+  .kotoba-deps/kotoba/bin/kbb --backend sci \
+  --classpath "src:examples:${KOTOBA_CP}" \
+  -m generate-kotoba-network-effect
 ```
 
 **`dynamics.sysml` also has a second, distinct generic shape**: `fleet-model` +
@@ -321,14 +326,24 @@ keeping "not applicable" structurally distinct from "measured and failing"):
 ## Test
 
 ```bash
-# Fetch and stage the 5 pinned kotoba-lang/kotoba libraries
-# (SHA d42d092203eac885f4fccce8ce4b0fb97e49b400: org.oasisOpen.xmile,
-# org.omg.sysmlv2, kotoba.dslCore, kotoba.coll, kotoba.text) into
-# .kotoba-deps/cljc-src, then run all 4 test suites on stock nbb and bb
-# (exact CI entrypoint; see .github/workflows/ci.yml).
-./tools/prepare_kotoba_deps.sh
-nbb --classpath "src:test:.kotoba-deps/cljc-src" test/run_tests.cljc
-bb  --classpath "src:test:.kotoba-deps/cljc-src" test/run_tests.cljc
+# Fetch the pinned kotoba-lang/kotoba monorepo
+# (SHA d42d092203eac885f4fccce8ce4b0fb97e49b400: bin/kbb, org.oasisOpen.xmile,
+# org.omg.sysmlv2, kotoba.dslCore + transitive runtime :local/root deps) and
+# pinned kotoba-lang/org-babashka-nbb engine
+# (SHA 1675e6aab65d5a99e37840cc5012bc2eca6f4a07), then run all 4 test suites
+# directly with zero extension conversion (matches .github/workflows/ci.yml).
+KOTOBA_CP="$(./tools/kotoba_classpath.sh --fetch)"
+KBB_NO_STDLIB=1 KBB_ENGINE=.kotoba-deps/org-babashka-nbb/cli.js \
+  .kotoba-deps/kotoba/bin/kbb --backend sci \
+  --classpath "src:test:${KOTOBA_CP}" \
+  test/run_tests.cljc
+
+# With existing pinned sibling checkouts ../kotoba and ../org-babashka-nbb
+# (exact GitHub Actions CI layout):
+# KOTOBA_CP="$(./tools/kotoba_classpath.sh ../kotoba)"
+# KBB_NO_STDLIB=1 KBB_ENGINE=../org-babashka-nbb/cli.js \
+#   ../kotoba/bin/kbb --backend sci \
+#   --classpath "src:test:${KOTOBA_CP}" test/run_tests.cljc
 
 # EDN, provenance, and regional/Tier B audits:
 bb test/examples_edn_check.cljc

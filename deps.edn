@@ -1,9 +1,11 @@
 ;; deps.edn -- portable zero-dep library configuration.
-;; External XMILE / SysML v2 / dsl-core libraries are sourced from the pinned
-;; public kotoba-lang/kotoba monorepo (SHA d42d092203eac885f4fccce8ce4b0fb97e49b400,
-;; :deps/root paths lib/org.oasisOpen.xmile, lib/org.omg.sysmlv2,
-;; lib/kotoba.dslCore, lib/kotoba.coll, lib/kotoba.text) via
-;; `./tools/prepare_kotoba_deps.sh` (see .github/workflows/ci.yml and README.md).
+;; External XMILE / SysML v2 / dsl-core libraries and their transitive runtime
+;; :local/root deps are sourced from the pinned public kotoba-lang/kotoba
+;; monorepo (SHA d42d092203eac885f4fccce8ce4b0fb97e49b400) and executed directly
+;; without file conversion via pinned kotoba-lang/org-babashka-nbb
+;; (SHA 1675e6aab65d5a99e37840cc5012bc2eca6f4a07) and `bin/kbb --backend sci`
+;; with `KBB_NO_STDLIB=1` (see .github/workflows/ci.yml, tools/kotoba_classpath.sh,
+;; and README.md).
 {:paths ["src"]
  :aliases
  {:test {:extra-paths ["test"]}
