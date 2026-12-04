@@ -1,5 +1,5 @@
 (ns dynamics.sysml-test
-  (:require [kotoba.test :refer [deftest is testing]]
+  (:require [#?(:clj clojure.test :cljs cljs.test) :refer [deftest is testing]]
             [dynamics.sysml :as ds]
             [sysml.model :as sm]
             [sysml.validate :as validate]))

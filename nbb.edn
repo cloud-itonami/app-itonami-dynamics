@@ -1,33 +1,7 @@
-;; nbb.edn -- the kbb engine reads :deps HERE, not from deps.edn (kbb -M:test
-;; puts no git coordinate from deps.edn on the classpath). Created by
-;; scripts/migrate-clojure-test-to-kotoba-test.cljk; :paths copied from deps.edn.
-{:paths ["src"]
- :deps {
-        ;; kotoba.io replaced clojure.java.io here (2026-09-24). An explicit floor:
-        ;; kotoba.io carries clojure.java.io's file/as-file/as-relative-path/
-        ;; make-parents/delete-file from 98045c7, and tools.deps takes the NEWEST
-        ;; sha it is shown.
-        io.github.kotoba-lang/io
-        {:git/url "https://github.com/kotoba-lang/kotoba.git"
-         :git/sha "b94158fd48ec541b70d3c455912a06f407537ddc"
-         :deps/root "lib/kotoba.io"}
-        ;; kotoba.pprint replaced clojure.pprint here (2026-09-24): the same
-        ;; bytes (cljs.pprint transcribed). An explicit floor; tools.deps takes the
-        ;; NEWEST sha it is shown.
-        io.github.kotoba-lang/pprint
-        {:git/url "https://github.com/kotoba-lang/kotoba.git"
-         :git/sha "b94158fd48ec541b70d3c455912a06f407537ddc"
-         :deps/root "lib/kotoba.pprint"}
-        ;; kotoba.lang.edn replaced clojure.edn here (2026-09-23). An explicit floor:
-        ;; tools.deps takes the NEWEST sha it is shown, and kbb resolves git deps
-        ;; only from nbb.edn, so every project file this repo has names it.
-        io.github.kotoba-lang/edn
-        {:git/url "https://github.com/kotoba-lang/kotoba.git"
-         :git/sha "b94158fd48ec541b70d3c455912a06f407537ddc"
-         :deps/root "lib/kotoba.edn"}
-       ;; kotoba.test (clojure.test-compatible surface), not clojure.test --
-        ;; scripts/migrate-clojure-test-to-kotoba-test.cljk. Explicit floor.
-        io.github.kotoba-lang/test
-        {:git/url "https://github.com/kotoba-lang/kotoba.git"
-         :git/sha "b94158fd48ec541b70d3c455912a06f407537ddc"
-         :deps/root "lib/kotoba.test"}}}
+;; nbb.edn -- portable zero-dep library configuration.
+;; All src/ and test/ namespaces use standard portable Clojure/ClojureScript
+;; (clojure.test/cljs.test, clojure.edn); external standard libraries
+;; (org-oasis-open-xmile, org-omg-sysmlv2, dsl-core) are supplied via
+;; `--classpath` (see .github/workflows/ci.yml) so nbb never triggers host
+;; Java dependency resolution on a normal checkout.
+{:paths ["src"]}

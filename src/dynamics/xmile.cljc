@@ -22,81 +22,29 @@
    takes an already-built `xmile-model-ns` map of those 3 namespaces' public
    fns, the same 'host injects its dependencies' pattern org-oasis-open-xmile
    itself uses for XML parsing, so this namespace has zero hard dependency
-   edge of its own).")
+   edge of its own)."
+  (:require [dynamics.provenance :as prov]))
 
 (defn- round [x]
   #?(:cljs (js/Math.round x)
      :clj (Math/round (double x))))
 
-(def ^:private measured-provenance-tags #{:measured :observed})
-(def ^:private scenario-provenance-tags
-  #{:scenario :scenario-assumption :scenario-not-forecast :scenario-pending-data :unmeasured})
-(def ^:private valid-provenance-tags
-  #{:measured :observed :scenario :scenario-assumption :scenario-not-forecast :scenario-pending-data})
-(def ^:private provenance-tag-keys
-  [:provenance/tag :provenance :tag :classification :model/classification :archetype/classification])
-
-(defn- valid-empirical-source? [s]
-  (and (string? s)
-       (let [t (.trim s)
-             l (.toLowerCase t)]
-         (and (pos? (count t))
-              (not (contains? #{"assumption" "assumed" "scenario" "unmeasured"
-                                "unobserved" "estimate" "estimated" "tbd" "todo"
-                                "placeholder" "pending" "pending-data"}
-                              l))))))
-
 (defn- assert-valid-xmile-provenance!
   "Fail closed if a caller attaches bogus, contradictory, or unbacked
-   `:measured` / `:observed` provenance to an XMILE model (NEG-2838-04)."
+   `:measured` / `:observed` provenance to an XMILE model (NEG-2838-04).
+   Delegates to `dynamics.provenance/validate-output-provenance!` whenever
+   `params` carries any provenance claim."
   [model-fn params]
-  (let [present-tags (vec (for [k provenance-tag-keys
-                                :when (contains? params k)
-                                :let [v (get params k)]
-                                :when (some? v)]
-                            [k v]))
-        invalid-tags (filterv #(not (contains? valid-provenance-tags (second %))) present-tags)
-        measured-tags-present (filterv #(contains? measured-provenance-tags (second %)) present-tags)
-        scenario-tags-present (filterv #(contains? scenario-provenance-tags (second %)) present-tags)
-        claims-measured? (boolean (or (seq measured-tags-present)
-                                      (true? (:measured? params))
-                                      (true? (:observed? params))))
-        claims-scenario? (boolean (or (seq scenario-tags-present)
-                                      (:scenario? params)
-                                      (:assumption? params)
-                                      (:estimate? params)
-                                      (:coefficient-free? params)
-                                      (:unmeasured? params)))
-        claimed (or (some-> invalid-tags first second)
-                    (some-> measured-tags-present first second)
-                    (when (true? (:observed? params)) :observed)
-                    (when (true? (:measured? params)) :measured))]
-    (when (seq invalid-tags)
-      (throw (ex-info (str model-fn ": invalid provenance tag")
-                      {:error/code :invalid-provenance-tag
-                       :rule :AWAI-2838/coefficient-free-scenario-label
-                       :fail-closed-action :output-relabeled-scenario-pending-data
-                       :fail-closed-tag :scenario-pending-data
-                       :prior-claim claimed
-                       :reasons [:invalid-provenance-tag]})))
-    (when claims-measured?
-      (let [reasons (cond-> []
-                      claims-scenario? (conj :contradictory-measured-claim)
-                      (:scenario? params) (conj :flagged-scenario)
-                      (:assumption? params) (conj :flagged-assumption)
-                      (:estimate? params) (conj :flagged-estimate)
-                      (:coefficient-free? params) (conj :flagged-coefficient-free)
-                      (:unmeasured? params) (conj :flagged-unmeasured)
-                      (not (valid-empirical-source? (:source params))) (conj :missing-empirical-source)
-                      (nil? (:as-of params)) (conj :missing-as-of-date))]
-        (when (seq reasons)
-          (throw (ex-info (str model-fn ": scenario or coefficient-free parameters cannot be labeled as measured/observed")
-                          {:error/code :scenario-assumption-reported-as-observed-parameter
-                           :rule :AWAI-2838/coefficient-free-scenario-label
-                           :fail-closed-action :output-relabeled-scenario-pending-data
-                           :fail-closed-tag :scenario-pending-data
-                           :prior-claim claimed
-                           :reasons (vec (distinct reasons))})))))))
+  (when (and (map? params) (:has-any-claim? (prov/collect-tag-claims params)))
+    (try
+      (prov/validate-output-provenance! params)
+      (catch #?(:clj clojure.lang.ExceptionInfo :cljs js/Error) e
+        (let [data (ex-data e)
+              code (:error/code data)
+              msg (if (= :invalid-provenance-tag code)
+                    (str model-fn ": invalid provenance tag")
+                    (str model-fn ": scenario or coefficient-free parameters cannot be labeled as measured/observed"))]
+          (throw (ex-info msg data)))))))
 
 (defn acquisition-model
   "Build a real XMILE model (via the `xmile-model-ns` map of {:model
@@ -622,115 +570,123 @@
      :output-provenance (if (seq retained) :scenario-pending-data :scenario)
      :calibrations calibrations}))
 
-(defn- scrub-measured-provenance-keys [m]
-  (let [m1 (reduce (fn [acc k]
-                     (if (contains? acc k) (assoc acc k :scenario-pending-data) acc))
-                   (assoc m :provenance/tag :scenario-pending-data)
-                   provenance-tag-keys)
+(defn- extract-collection-entries [v]
+  (cond
+    (nil? v) []
+    (map? v) (vec (vals v))
+    (sequential? v) (vec v)
+    (set? v) (vec v)
+    :else [v]))
+
+(defn- merge-projection-provenance-candidate
+  "Combine wrapper provenance claims and nested `:output` body claims into a
+   single candidate map for `dynamics.provenance/enforce-output-provenance`
+   without allowing either layer to overwrite or mask any tag, flag, status,
+   non-empirical source, invalid as-of, or parameter/input entry on the other."
+  [{:keys [output claimed-tag source as-of assumptions-retained] :as spec}]
+  (let [base (if (map? output) output {:value output})
+        wrapper (dissoc (if (map? spec) spec {}) :output :strict?)
+        wrap-claims (prov/collect-tag-claims wrapper)
+        wrap-tag-vals (cond-> (mapv second (:present-tags wrap-claims))
+                        (some? claimed-tag) (conj claimed-tag))
+        wrap-invalid (filterv #(not (contains? prov/valid-output-tags %)) wrap-tag-vals)
+        wrap-measured (filterv #(contains? prov/measured-tags %) wrap-tag-vals)
+        wrap-scenario (filterv #(contains? prov/scenario-tags %) wrap-tag-vals)
+        base-src (or (:source base) (get-in base [:measured-provenance :source]))
+        wrap-src (or source (:source wrapper) (get-in wrapper [:measured-provenance :source]))
+        eff-src (cond
+                  (and (some? base-src) (not (prov/empirical-source? base-src))) base-src
+                  (and (some? wrap-src) (not (prov/empirical-source? wrap-src))) wrap-src
+                  :else (or wrap-src base-src))
+        base-as-of (or (:as-of base) (:model/as-of base) (get-in base [:measured-provenance :as-of]))
+        wrap-as-of (or as-of (:as-of wrapper) (:model/as-of wrapper) (get-in wrapper [:measured-provenance :as-of]))
+        eff-as-of (cond
+                    (and (some? base-as-of) (not (prov/valid-as-of? base-as-of))) base-as-of
+                    (and (some? wrap-as-of) (not (prov/valid-as-of? wrap-as-of))) wrap-as-of
+                    :else (or wrap-as-of base-as-of))
+        m1 (reduce (fn [acc k]
+                     (if (or (true? (get base k)) (true? (get wrapper k)))
+                       (assoc acc k true)
+                       acc))
+                   base
+                   prov/measured-boolean-keys)
         m2 (reduce (fn [acc k]
-                     (if (contains? acc k) (assoc acc k false) acc))
+                     (if (or (boolean (get base k)) (boolean (get wrapper k)))
+                       (assoc acc k true)
+                       acc))
                    m1
-                   [:measured? :observed?])]
-    (if (contains? measured-provenance-tags (:status m2))
-      (assoc m2 :status :scenario-pending-data)
-      m2)))
+                   prov/scenario-boolean-keys)
+        all-retained (vec (concat (when (seq (:assumptions-retained base))
+                                    (:assumptions-retained base))
+                                  (when (seq assumptions-retained)
+                                    assumptions-retained)))
+        m3 (cond-> m2
+             (some? eff-src) (assoc :source eff-src)
+             (some? eff-as-of) (assoc :as-of eff-as-of)
+             (seq all-retained) (assoc :assumptions-retained all-retained))
+        m4 (cond-> m3
+             (or (contains? wrapper :parameters) (contains? wrapper :inputs))
+             (assoc :parameters (into (extract-collection-entries (:parameters base))
+                                      (extract-collection-entries (:parameters wrapper)))
+                    :inputs (into (extract-collection-entries (:inputs base))
+                                  (extract-collection-entries (:inputs wrapper)))))
+        wrap-status (:status wrapper)
+        base-status (:status base)
+        m5 (cond
+             (and (some? wrap-status) (nil? base-status))
+             (assoc m4 :status wrap-status)
+
+             (and (some? wrap-status) (some? base-status) (not= wrap-status base-status))
+             (let [ws-claims (prov/collect-tag-claims {:status wrap-status})]
+               (cond-> m4
+                 (:has-measured-claim? ws-claims) (assoc :measured? true)
+                 (:has-scenario-claim? ws-claims) (assoc :scenario? true)))
+
+             :else m4)
+        with-wrap-keys (reduce (fn [acc [k v]]
+                                 (if (contains? acc k) acc (assoc acc k v)))
+                               m5
+                               (:present-tags wrap-claims))
+        with-claimed (cond
+                       (nil? claimed-tag) with-wrap-keys
+                       (nil? (:provenance/tag with-wrap-keys))
+                       (assoc with-wrap-keys :provenance/tag claimed-tag)
+                       :else with-wrap-keys)
+        after-claims (prov/collect-tag-claims with-claimed)]
+    (cond-> with-claimed
+      (and (seq wrap-invalid) (empty? (:invalid-tag-entries after-claims)))
+      (assoc :provenance/tag (first wrap-invalid))
+
+      (and (seq wrap-measured) (not (:has-measured-claim? after-claims)))
+      (assoc :measured? true)
+
+      (and (seq wrap-scenario) (not (:has-scenario-claim? after-claims)))
+      (assoc :scenario? true))))
 
 (defn tag-projection-output
   "Attach a fail-closed per-output provenance tag to a simulation projection
    (`project` or `network-effect-summary` output) per AWAI-2838 / NEG-2838-04.
 
    Accepts `{:output ... :claimed-tag ... :source ... :as-of ... :scenario? ...
-   :assumption? ... :coefficient-free? ... :assumptions-retained ...}`.
-   Inspects both `claimed-tag` and any pre-existing provenance keys on `output`.
+   :assumption? ... :estimate? ... :coefficient-free? ... :unmeasured? ...
+   :assumptions-retained ... :parameters ... :inputs ... :strict? ...}`.
+   Evaluates BOTH the wrapper and the nested `:output` body through
+   `dynamics.provenance/enforce-output-provenance` (or
+   `dynamics.provenance/validate-output-provenance!` when `:strict? true`).
    Rejects bogus or contradictory tags and relabels fail-closed to
    `:scenario-pending-data`, stripping all measured/observed assertions."
-  [{:keys [output claimed-tag source as-of scenario? assumption? estimate?
-           coefficient-free? unmeasured? assumptions-retained]}]
-  (let [base (if (map? output) output {:value output})
-        base-tags (vec (for [k provenance-tag-keys
-                             :when (contains? base k)
-                             :let [v (get base k)]
-                             :when (some? v)]
-                         [k v]))
-        all-tag-vals (cond-> (mapv second base-tags)
-                       (some? claimed-tag) (conj claimed-tag))
-        invalid-vals (filterv #(not (contains? valid-provenance-tags %)) all-tag-vals)
-        has-measured? (boolean (or (some #(contains? measured-provenance-tags %) all-tag-vals)
-                                   (true? (:measured? base))
-                                   (true? (:observed? base))
-                                   (contains? measured-provenance-tags (:status base))))
-        has-scenario? (boolean (or (some #(contains? scenario-provenance-tags %) all-tag-vals)
-                                   scenario? assumption? estimate?
-                                   coefficient-free? unmeasured?
-                                   (seq assumptions-retained)))
-        contradictory? (and has-measured? has-scenario?)
-        reasons (vec (distinct
-                      (cond-> []
-                        contradictory? (conj :contradictory-measured-claim)
-                        scenario? (conj :flagged-scenario)
-                        assumption? (conj :flagged-assumption)
-                        estimate? (conj :flagged-estimate)
-                        coefficient-free? (conj :flagged-coefficient-free)
-                        unmeasured? (conj :flagged-unmeasured)
-                        (seq assumptions-retained) (conj :retained-assumptions)
-                        (not (valid-empirical-source? source)) (conj :missing-empirical-source)
-                        (nil? as-of) (conj :missing-as-of-date))))]
-    (cond
-      (and (nil? claimed-tag) (empty? base-tags) (not has-measured?))
-      (assoc (scrub-measured-provenance-keys base)
-             :provenance/status :relabeled-fail-closed
-             :provenance/relabeled? true
-             :provenance/rule :AWAI-2838/coefficient-free-scenario-label
-             :provenance/failure-mode :missing-provenance-tag
-             :provenance/fail-closed-action :output-relabeled-scenario-pending-data
-             :provenance/reasons (vec (distinct (conj reasons :missing-provenance-tag))))
+  [{:keys [strict?] :as spec}]
+  (let [candidate (merge-projection-provenance-candidate spec)]
+    (if strict?
+      (prov/validate-output-provenance! candidate)
+      (prov/enforce-output-provenance candidate))))
 
-      (seq invalid-vals)
-      (assoc (scrub-measured-provenance-keys base)
-             :provenance/status :relabeled-fail-closed
-             :provenance/relabeled? true
-             :provenance/rule :AWAI-2838/coefficient-free-scenario-label
-             :provenance/failure-mode :invalid-provenance-tag
-             :provenance/fail-closed-action :output-relabeled-scenario-pending-data
-             :provenance/prior-claim (first invalid-vals)
-             :provenance/reasons [:invalid-provenance-tag])
-
-      contradictory?
-      (assoc (scrub-measured-provenance-keys base)
-             :provenance/status :relabeled-fail-closed
-             :provenance/relabeled? true
-             :provenance/rule :AWAI-2838/coefficient-free-scenario-label
-             :provenance/failure-mode :scenario-assumption-reported-as-observed-parameter
-             :provenance/fail-closed-action :output-relabeled-scenario-pending-data
-             :provenance/prior-claim (or (first (filter measured-provenance-tags all-tag-vals))
-                                         :measured)
-             :provenance/reasons reasons)
-
-      (and has-measured? (seq reasons))
-      (assoc (scrub-measured-provenance-keys base)
-             :provenance/status :relabeled-fail-closed
-             :provenance/relabeled? true
-             :provenance/rule :AWAI-2838/coefficient-free-scenario-label
-             :provenance/failure-mode :scenario-assumption-reported-as-observed-parameter
-             :provenance/fail-closed-action :output-relabeled-scenario-pending-data
-             :provenance/prior-claim (or claimed-tag (first (filter measured-provenance-tags all-tag-vals)))
-             :provenance/reasons reasons)
-
-      has-measured?
-      (assoc base
-             :provenance/tag (or claimed-tag (first (filter measured-provenance-tags all-tag-vals)))
-             :provenance/status :verified
-             :provenance/relabeled? false
-             :provenance/rule :AWAI-2838/coefficient-free-scenario-label
-             :source source
-             :as-of as-of)
-
-      :else
-      (assoc base
-             :provenance/tag (or claimed-tag (first all-tag-vals))
-             :provenance/status :verified
-             :provenance/relabeled? false
-             :provenance/rule :AWAI-2838/coefficient-free-scenario-label))))
+(defn validate-projection-output!
+  "Strict fail-closed validator for a simulation projection wrapper+output map.
+   Delegates to `tag-projection-output` with `:strict? true` (throws `ex-info`
+   on any AWAI-2838 / NEG-2838-04 violation)."
+  [spec]
+  (tag-projection-output (assoc spec :strict? true)))
 
 (defn crossing-year
   "First simulated time at which the stock's series crosses `threshold` in

@@ -32,17 +32,22 @@
    A fixture drawn from those could supply a prior-year endpoint; this one
    deliberately does not."
   (:require [dynamics.core :as d]
-            [kotoba.lang.edn :as edn]))
+            [clojure.edn :as edn]
+            #?(:cljs ["fs" :as fs])))
 
 (def fixture-path
   "Path of the observations fixture, relative to the repository root."
   "examples/energy-observations.edn")
 
+(defn- slurp-utf8 [path]
+  #?(:clj (slurp path)
+     :cljs (fs/readFileSync path "utf8")))
+
 (defn read-fixture
   "Read the fixture EDN. Takes the path so tests can point at the committed
    file; defaults to `fixture-path`."
   ([] (read-fixture fixture-path))
-  ([path] (edn/read-string (slurp path))))
+  ([path] (edn/read-string (slurp-utf8 path))))
 
 (defn- datoms-for
   [observations iso3]

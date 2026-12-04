@@ -1,7 +1,15 @@
 (ns dynamics.core-test
-  (:require [kotoba.test :refer [deftest is testing]]
+  (:require [#?(:clj clojure.test :cljs cljs.test) :refer [deftest is testing]]
             [dynamics.core :as d]
             [dynamics.energy-worked-example :as energy-example]))
+
+(defn- abs-val [x]
+  #?(:clj (Math/abs (double x))
+     :cljs (js/Math.abs x)))
+
+(defn- round-val [x]
+  #?(:clj (Math/round (double x))
+     :cljs (js/Math.round x)))
 
 (deftest meadows-bands-ordering-test
   (testing "higher bands carry strictly higher weight (Meadows' claim: upper points dominate)"
@@ -85,7 +93,7 @@
           ;; the share must be recomputable from the two measurements it summarises
           (let [{:keys [fees-1y-usd holders-revenue-1y-usd holders-share-of-fees]} v]
             (when (pos? fees-1y-usd)
-              (is (< (Math/abs (- holders-share-of-fees
+              (is (< (abs-val (- holders-share-of-fees
                                   (/ holders-revenue-1y-usd fees-1y-usd)))
                      0.01)
                   "stated share must match measured fees/holders-revenue")))))
@@ -112,7 +120,7 @@
     (let [n 16497
           exact (d/upper-bound-rate-from-zero-events n)
           rule-of-three (/ 3.0 n)]
-      (is (< (Math/abs (- exact rule-of-three)) 1e-6))))
+      (is (< (abs-val (- exact rule-of-three)) 1e-6))))
   (testing "a larger trial count tightens (lowers) the upper bound"
     (is (> (d/upper-bound-rate-from-zero-events 100)
            (d/upper-bound-rate-from-zero-events 100000))))
@@ -167,7 +175,7 @@
     (let [cn (:pboc-directed-credit-creation d/loop-archetypes)
           us (:us-commercial-bank-credit-creation d/loop-archetypes)]
       (is (= 6.774 (:cny-per-usd cn)) "a dated rate, not an assumed one")
-      (is (< 1e-9 (Math/abs (- (:m2-usd-equivalent cn)
+      (is (< 1e-9 (abs-val (- (:m2-usd-equivalent cn)
                                (/ (:m2-cny cn) (:cny-per-usd cn)))))
           "sanity: the stated USD equivalent is the stated CNY over the stated rate")
       (is (> (:m2-usd-equivalent cn) (* 2 (:m2-usd us))))
@@ -258,12 +266,12 @@
   (is (nil? (d/cagr 100 200 0)) "nor a zero-year window")
   (is (nil? (d/cagr nil 200 10)))
   (testing "and a real doubling over 10 years is ~7.18%/yr"
-    (is (< (Math/abs (- (d/cagr 100 200 10) 0.0717734625)) 1e-9))))
+    (is (< (abs-val (- (d/cagr 100 200 10) 0.0717734625)) 1e-9))))
 
 (deftest real-growth-uses-the-exact-formula-not-the-subtraction-test
   (testing "at low inflation the approximation is close, so the test that
             matters is the high-inflation one"
-    (is (< (Math/abs (- (d/real-growth 0.07 0.02) 0.049019607843)) 1e-9)))
+    (is (< (abs-val (- (d/real-growth 0.07 0.02) 0.049019607843)) 1e-9)))
   (testing "at 200% inflation, nominal-minus-inflation would say -100% real
             growth for a loop that nominally tripled; the exact formula says
             -66.7%. This catalog contains economies at both ends of that range,
@@ -271,11 +279,11 @@
             distinction matters most"
     (let [exact (d/real-growth 2.0 2.0)
           approx (- 2.0 2.0)]
-      (is (< (Math/abs (- exact 0.0)) 1e-12) "tripling under tripling prices is 0% real")
+      (is (< (abs-val (- exact 0.0)) 1e-12) "tripling under tripling prices is 0% real")
       (is (= 0.0 approx) "here they agree...")
       (let [exact2 (d/real-growth 1.0 2.0)
             approx2 (- 1.0 2.0)]
-        (is (< (Math/abs (- exact2 (- (/ 2.0 3.0) 1.0))) 1e-12) "...and here they do not")
+        (is (< (abs-val (- exact2 (- (/ 2.0 3.0) 1.0))) 1e-12) "...and here they do not")
         (is (= -1.0 approx2))
         (is (> exact2 approx2) "the approximation understates real growth under high inflation"))))
   (testing "nil rather than a wrong number when inflation wipes out the denominator"
@@ -297,10 +305,10 @@
                                     :broad-money-pct-gdp 120.0
                                     :private-credit-pct-gdp 90.0
                                     :lending-rate-pct 5.5})]
-      (is (< (Math/abs (- (:monetization m) 1.2)) 1e-12))
-      (is (< (Math/abs (- (:private-credit-share m) 0.9)) 1e-12))
-      (is (< (Math/abs (- (:credit-intensity m) 0.75)) 1e-12))
-      (is (< (Math/abs (- (:price m) 0.055)) 1e-12))
+      (is (< (abs-val (- (:monetization m) 1.2)) 1e-12))
+      (is (< (abs-val (- (:private-credit-share m) 0.9)) 1e-12))
+      (is (< (abs-val (- (:credit-intensity m) 0.75)) 1e-12))
+      (is (< (abs-val (- (:price m) 0.055)) 1e-12))
       (is (< (:real-growth m) (:nominal-growth m)) "deflating a positive inflation lowers it")))
   (testing "the nominal figure is always accompanied by its deflated twin when
             inflation is known -- ranking on nominal LCU growth across
@@ -460,7 +468,7 @@
 (deftest own-loops-upper-bounds-are-computed-not-asserted-test
   (testing "each note quotes a 95% upper bound; recompute them here so the prose
             cannot drift away from the function that produced it"
-    (let [round2 (fn [x] (/ (Math/round (* 1000.0 x)) 10.0))] ;; -> percent, 1 decimal
+    (let [round2 (fn [x] (/ (round-val (* 1000.0 x)) 10.0))] ;; -> percent, 1 decimal
       ;; x402: 0 settlements in 3 submissions -- almost uninformative
       (is (= 63.2 (round2 (d/upper-bound-rate-from-zero-events 3))))
       ;; x402 end-to-end: 0 settlements in 14 challenges
@@ -541,7 +549,7 @@
   (testing "each country's 2024 stocks are the observed TWh sums, dated and sourced"
     (let [fix (energy-example/read-fixture)
           obs (:observations fix)
-          close? (fn [a b] (< (Math/abs (- a b)) 1e-9))]
+          close? (fn [a b] (< (abs-val (- a b)) 1e-9))]
       ;; Hand-added from the fixture's owid-electricity-2024 datoms, e.g. JPN
       ;; low-carbon = 84.91 + 79.45 + 96.7 + 11.54 + 45.42 + 0 = 318.02.
       (doseq [[iso low fossil] [["JPN" 318.02 698.37]

@@ -229,13 +229,33 @@
                                              :coefficient-free? true :provenance/tag :observed}))
       xmile-tagged (dx/tag-projection-output {:output {:initial 0 :checkpoints {1 5.0}}
                                               :claimed-tag :observed
-                                              :coefficient-free? true})]
+                                              :coefficient-free? true})
+      xmile-repro-1 {:output {:provenance/tag :measured :coefficient-free? true}
+                     :source "Census 2024"
+                     :as-of 2024}
+      xmile-repro-2 {:output {:provenance/tag :measured :status :unmeasured}
+                     :source "Census 2024"
+                     :as-of 2024}
+      xmile-rel-1 (dx/tag-projection-output xmile-repro-1)
+      xmile-rel-2 (dx/tag-projection-output xmile-repro-2)
+      xmile-err-1 (catch-ex-data #(dx/validate-projection-output! xmile-repro-1))
+      xmile-err-2 (catch-ex-data #(dx/validate-projection-output! xmile-repro-2))]
   (check! :neg-core-and-xmile-guards-fail-closed
           (and (= :scenario-assumption-reported-as-observed-parameter (:error/code core-stock-err))
                (= :scenario-assumption-reported-as-observed-parameter (:error/code core-flow-err))
                (= :scenario-pending-data (:provenance/tag xmile-tagged))
-               (true? (:provenance/relabeled? xmile-tagged)))
-          "dynamics.core stock/flow and dynamics.xmile tag-projection-output enforce fail-closed guard"))
+               (true? (:provenance/relabeled? xmile-tagged))
+               (= :scenario-pending-data (:provenance/tag xmile-rel-1))
+               (= :relabeled-fail-closed (:provenance/status xmile-rel-1))
+               (true? (:provenance/relabeled? xmile-rel-1))
+               (not (any-measured-assertion? xmile-rel-1))
+               (= :scenario-assumption-reported-as-observed-parameter (:error/code xmile-err-1))
+               (= :scenario-pending-data (:provenance/tag xmile-rel-2))
+               (= :relabeled-fail-closed (:provenance/status xmile-rel-2))
+               (true? (:provenance/relabeled? xmile-rel-2))
+               (not (any-measured-assertion? xmile-rel-2))
+               (= :scenario-assumption-reported-as-observed-parameter (:error/code xmile-err-2)))
+          "dynamics.core stock/flow and dynamics.xmile tag-projection-output (wrapper + nested :output body) enforce fail-closed guard"))
 
 (let [forged-edn {:model/id :tampered-political-model
                   :model/as-of "2026-11-28"

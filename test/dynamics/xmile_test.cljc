@@ -1,5 +1,6 @@
 (ns dynamics.xmile-test
   (:require [#?(:clj clojure.test :cljs cljs.test) :refer [deftest is testing]]
+            [dynamics.provenance :as prov]
             [dynamics.xmile :as dx]
             [xmile.model :as m]
             [xmile.validate :as validate]
@@ -173,11 +174,11 @@
 
 (deftest network-effect-barrier-model-requires-explicit-honest-inputs-test
   (testing "missing scenario coefficients fail closed instead of silently gaining defaults"
-    (is (thrown-with-msg? js/Error
+    (is (thrown-with-msg? #?(:clj clojure.lang.ExceptionInfo :cljs js/Error)
                           #"missing required parameters"
                           (dx/network-effect-barrier-model xmile-ns {:name "incomplete"}))))
   (testing "zero replication throughput is invalid because catch-up time would be undefined"
-    (is (thrown-with-msg? js/Error
+    (is (thrown-with-msg? #?(:clj clojure.lang.ExceptionInfo :cljs js/Error)
                           #"must be positive"
                           (dx/network-effect-barrier-model
                            xmile-ns (assoc kotoba-network-base-params
@@ -271,7 +272,7 @@
       (is (neg? (:raw-estimate result)))
       (is (zero? (:estimate result)))))
   (testing "a shrinking stock is outside this no-churn adoption model"
-    (is (thrown-with-msg? js/Error
+    (is (thrown-with-msg? #?(:clj clojure.lang.ExceptionInfo :cljs js/Error)
                           #"outside the model domain"
                           (dx/calibrate-reinforcing-flow
                            {:start-stock 10 :end-stock 9 :duration-years 1
@@ -288,7 +289,7 @@
     (is (= 2 (:observation-count result)))
     (is (= 20.0 (:entrant-replication-throughput result)))
     (is (< (abs (- (/ 4000000 30) (:entrant-cost-per-unit result))) 1e-9)))
-  (is (thrown-with-msg? js/Error
+  (is (thrown-with-msg? #?(:clj clojure.lang.ExceptionInfo :cljs js/Error)
                         #"invalid completed-work observation"
                         (dx/calibrate-entry-replication
                          [{:equivalent-units 0 :elapsed-years 1 :variable-cost 1}]))))
@@ -349,4 +350,73 @@
       (is (= :scenario-pending-data (:provenance/tag tagged)))
       (is (true? (:provenance/relabeled? tagged)))
       (is (= :scenario-assumption-reported-as-observed-parameter
-             (:provenance/failure-mode tagged))))))
+             (:provenance/failure-mode tagged)))))
+  (testing "NEG-2838-04 repro 1: :coefficient-free? true inside :output body fails closed even with dated empirical wrapper"
+    (let [repro-1 {:output {:provenance/tag :measured :coefficient-free? true}
+                   :source "Census 2024"
+                   :as-of 2024}
+          tagged (dx/tag-projection-output repro-1)]
+      (is (= :scenario-pending-data (:provenance/tag tagged)))
+      (is (= :relabeled-fail-closed (:provenance/status tagged)))
+      (is (true? (:provenance/relabeled? tagged)))
+      (is (= :scenario-assumption-reported-as-observed-parameter
+             (:provenance/failure-mode tagged)))
+      (is (= :output-relabeled-scenario-pending-data
+             (:provenance/fail-closed-action tagged)))
+      (is (some #{:flagged-coefficient-free} (:provenance/reasons tagged)))
+      (is (false? (:has-measured-claim? (prov/collect-tag-claims tagged))))
+      (is (thrown-with-msg? #?(:clj clojure.lang.ExceptionInfo :cljs js/Error)
+                            #"AWAI-2838 fail-closed provenance violation"
+                            (dx/validate-projection-output! repro-1)))
+      (is (thrown-with-msg? #?(:clj clojure.lang.ExceptionInfo :cljs js/Error)
+                            #"AWAI-2838 fail-closed provenance violation"
+                            (dx/tag-projection-output (assoc repro-1 :strict? true))))))
+  (testing "NEG-2838-04 repro 2: :status :unmeasured inside :output body fails closed even with dated empirical wrapper"
+    (let [repro-2 {:output {:provenance/tag :measured :status :unmeasured}
+                   :source "Census 2024"
+                   :as-of 2024}
+          tagged (dx/tag-projection-output repro-2)]
+      (is (= :scenario-pending-data (:provenance/tag tagged)))
+      (is (= :relabeled-fail-closed (:provenance/status tagged)))
+      (is (true? (:provenance/relabeled? tagged)))
+      (is (= :scenario-assumption-reported-as-observed-parameter
+             (:provenance/failure-mode tagged)))
+      (is (= :output-relabeled-scenario-pending-data
+             (:provenance/fail-closed-action tagged)))
+      (is (some #{:non-measured-status} (:provenance/reasons tagged)))
+      (is (false? (:has-measured-claim? (prov/collect-tag-claims tagged))))
+      (is (thrown-with-msg? #?(:clj clojure.lang.ExceptionInfo :cljs js/Error)
+                            #"AWAI-2838 fail-closed provenance violation"
+                            (dx/validate-projection-output! repro-2)))
+      (is (thrown-with-msg? #?(:clj clojure.lang.ExceptionInfo :cljs js/Error)
+                            #"AWAI-2838 fail-closed provenance violation"
+                            (dx/tag-projection-output (assoc repro-2 :strict? true))))))
+  (testing "NEG-2838-04: contradictory wrapper/body tags, placeholder body source, and nested scenario inputs all fail closed"
+    (let [contradiction (dx/tag-projection-output
+                         {:output {:provenance/tag :scenario-assumption}
+                          :claimed-tag :measured
+                          :source "Census 2024"
+                          :as-of 2024})
+          placeholder-body (dx/tag-projection-output
+                            {:output {:provenance/tag :measured :source "assumption"}
+                             :source "Census 2024"
+                             :as-of 2024})
+          nested-inputs (dx/tag-projection-output
+                         {:output {:provenance/tag :measured
+                                   :parameters []
+                                   :inputs [{:provenance/tag :scenario-assumption :coefficient-free? true}]}
+                          :source "Census 2024"
+                          :as-of 2024})
+          valid-measured (dx/tag-projection-output
+                          {:output {:initial 10 :checkpoints {10 20}}
+                           :claimed-tag :measured
+                           :source "Census 2024"
+                           :as-of 2024})]
+      (doseq [bad [contradiction placeholder-body nested-inputs]]
+        (is (= :scenario-pending-data (:provenance/tag bad)))
+        (is (= :relabeled-fail-closed (:provenance/status bad)))
+        (is (true? (:provenance/relabeled? bad)))
+        (is (false? (:has-measured-claim? (prov/collect-tag-claims bad)))))
+      (is (= :measured (:provenance/tag valid-measured)))
+      (is (= :verified (:provenance/status valid-measured)))
+      (is (false? (:provenance/relabeled? valid-measured))))))

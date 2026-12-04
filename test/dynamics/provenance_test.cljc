@@ -403,7 +403,30 @@
       (is (= :scenario-pending-data (:provenance/tag tagged)))
       (is (true? (:provenance/relabeled? tagged)))
       (is (= :scenario-assumption-reported-as-observed-parameter
-             (:provenance/failure-mode tagged))))))
+             (:provenance/failure-mode tagged)))))
+
+  (testing "tag-projection-output evaluates scenario claims nested inside :output body (Kougi repros 1 & 2)"
+    (let [repro-1 {:output {:provenance/tag :measured :coefficient-free? true}
+                   :source "Census 2024"
+                   :as-of 2024}
+          repro-2 {:output {:provenance/tag :measured :status :unmeasured}
+                   :source "Census 2024"
+                   :as-of 2024}
+          t1 (dx/tag-projection-output repro-1)
+          t2 (dx/tag-projection-output repro-2)]
+      (doseq [[label spec res reason]
+              [["repro-1" repro-1 t1 :flagged-coefficient-free]
+               ["repro-2" repro-2 t2 :non-measured-status]]]
+        (is (= :scenario-pending-data (:provenance/tag res)) label)
+        (is (= :relabeled-fail-closed (:provenance/status res)) label)
+        (is (true? (:provenance/relabeled? res)) label)
+        (is (= :scenario-assumption-reported-as-observed-parameter
+               (:provenance/failure-mode res)) label)
+        (is (some #{reason} (:provenance/reasons res)) label)
+        (is (false? (:has-measured-claim? (prov/collect-tag-claims res))) label)
+        (is (thrown-with-msg? #?(:clj clojure.lang.ExceptionInfo :cljs js/Error)
+                              #"AWAI-2838 fail-closed provenance violation"
+                              (dx/validate-projection-output! spec)) label)))))
 
 (deftest validate-model-edn-negative-controls-test
   (testing "a scenario EDN forged to :model/classification :measured fails validation"
