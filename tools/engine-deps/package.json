@@ -1,0 +1,7 @@
+{
+  "name": "app-itonami-dynamics-engine-deps",
+  "private": true,
+  "dependencies": {
+    "import-meta-resolve": "4.2.0"
+  }
+}

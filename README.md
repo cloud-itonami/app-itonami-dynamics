@@ -285,7 +285,10 @@ Regenerate and validate the six-model XMILE document from the pinned
 `kotoba-lang/kotoba` monorepo (`d42d092203eac885f4fccce8ce4b0fb97e49b400`) and
 pinned `kotoba-lang/org-babashka-nbb` engine
 (`1675e6aab65d5a99e37840cc5012bc2eca6f4a07`) with zero file conversion and no
-JVM or pre-existing local sibling checkouts required:
+JVM or pre-existing local sibling checkouts required (requires Node.js 22+ and
+`pnpm`; `tools/kotoba_classpath.sh` installs the pinned
+`import-meta-resolve@4.2.0` runtime dependency via `pnpm` using
+`tools/engine-deps/pnpm-lock.yaml`):
 
 ```bash
 KOTOBA_CP="$(./tools/kotoba_classpath.sh --fetch)"
@@ -325,13 +328,19 @@ keeping "not applicable" structurally distinct from "measured and failing"):
 
 ## Test
 
+Prerequisites: Node.js 22+ and `pnpm` (used by both CI and
+`tools/kotoba_classpath.sh --fetch` to install the pinned
+`import-meta-resolve@4.2.0` runtime dependency from
+`tools/engine-deps/pnpm-lock.yaml`; no `npm` fallback).
+
 ```bash
 # Fetch the pinned kotoba-lang/kotoba monorepo
 # (SHA d42d092203eac885f4fccce8ce4b0fb97e49b400: bin/kbb, org.oasisOpen.xmile,
 # org.omg.sysmlv2, kotoba.dslCore + transitive runtime :local/root deps) and
 # pinned kotoba-lang/org-babashka-nbb engine
-# (SHA 1675e6aab65d5a99e37840cc5012bc2eca6f4a07), then run all 4 test suites
-# directly with zero extension conversion (matches .github/workflows/ci.yml).
+# (SHA 1675e6aab65d5a99e37840cc5012bc2eca6f4a07), install pinned
+# import-meta-resolve@4.2.0 via pnpm, then run all 4 test suites directly
+# with zero extension conversion (matches .github/workflows/ci.yml).
 KOTOBA_CP="$(./tools/kotoba_classpath.sh --fetch)"
 KBB_NO_STDLIB=1 KBB_ENGINE=.kotoba-deps/org-babashka-nbb/cli.js \
   .kotoba-deps/kotoba/bin/kbb --backend sci \
@@ -340,6 +349,7 @@ KBB_NO_STDLIB=1 KBB_ENGINE=.kotoba-deps/org-babashka-nbb/cli.js \
 
 # With existing pinned sibling checkouts ../kotoba and ../org-babashka-nbb
 # (exact GitHub Actions CI layout):
+# ./tools/kotoba_classpath.sh --install-engine-deps ../org-babashka-nbb
 # KOTOBA_CP="$(./tools/kotoba_classpath.sh ../kotoba)"
 # KBB_NO_STDLIB=1 KBB_ENGINE=../org-babashka-nbb/cli.js \
 #   ../kotoba/bin/kbb --backend sci \

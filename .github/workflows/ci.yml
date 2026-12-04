@@ -43,12 +43,15 @@ jobs:
           # classpath resolution (zero file conversion or extension renaming).
           ref: 1675e6aab65d5a99e37840cc5012bc2eca6f4a07
           path: org-babashka-nbb
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.18.2"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install pinned org-babashka-nbb runtime dependency
-        working-directory: org-babashka-nbb
-        run: npm install --ignore-scripts --no-save --no-package-lock import-meta-resolve@4.2.0
+      - name: Install pinned org-babashka-nbb runtime dependency (pnpm)
+        working-directory: dynamics
+        run: ./tools/kotoba_classpath.sh --install-engine-deps ../org-babashka-nbb
       - name: Install Babashka (bb) for EDN and provenance audits
         run: |
           set -euo pipefail
