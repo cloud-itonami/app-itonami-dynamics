@@ -1,7 +1,10 @@
 (ns generate-kotoba-network-effect
-  (:require [kotoba.lang.edn :as edn]
-            [kotoba.io :as io]
-            [kotoba.pprint :as pprint]
+  (:require [clojure.edn :as edn]
+            [clojure.pprint :as pprint]
+            #?@(:clj [[clojure.java.io :as io]]
+                :cljs [["crypto" :as crypto]
+                       ["fs" :as fs]
+                       ["path" :as path]])
             [dynamics.xmile :as dx]
             [xmile.execute :as execute]
             [xmile.model :as model]
@@ -16,25 +19,48 @@
    :stock model/stock
    :add-variable model/add-variable})
 
-(defn- read-edn [path]
-  (edn/read-string (slurp path)))
+(defn- read-text [file-path]
+  #?(:clj (slurp file-path)
+     :cljs (fs/readFileSync file-path "utf8")))
 
-(defn- write-edn! [path value]
-  (io/make-parents path)
-  (with-open [w (io/writer path)]
-    (binding [*out* w]
-      (pprint/pprint value))))
+(defn- ensure-parents! [file-path]
+  #?(:clj (io/make-parents file-path)
+     :cljs (let [dir (path/dirname file-path)]
+             (when (seq dir)
+               (fs/mkdirSync dir #js {:recursive true})))))
 
-(defn- sha256-file [path]
-  (let [digest (java.security.MessageDigest/getInstance "SHA-256")]
-    (with-open [in (io/input-stream path)]
-      (let [buffer (byte-array 8192)]
-        (loop []
-          (let [n (.read in buffer)]
-            (when (pos? n)
-              (.update digest buffer 0 n)
-              (recur))))))
-    (apply str (map #(format "%02x" (bit-and % 0xff)) (.digest digest)))))
+(defn- write-text! [file-path content]
+  (ensure-parents! file-path)
+  #?(:clj (spit file-path content)
+     :cljs (fs/writeFileSync file-path content "utf8")))
+
+(defn- read-edn [file-path]
+  (edn/read-string (read-text file-path)))
+
+(defn- write-edn! [file-path value]
+  (ensure-parents! file-path)
+  #?(:clj (with-open [w (io/writer file-path)]
+            (binding [*out* w]
+              (pprint/pprint value)))
+     :cljs (fs/writeFileSync file-path
+                             (with-out-str (pprint/pprint value))
+                             "utf8")))
+
+(defn- sha256-file [file-path]
+  #?(:clj
+     (let [digest (java.security.MessageDigest/getInstance "SHA-256")]
+       (with-open [in (io/input-stream file-path)]
+         (let [buffer (byte-array 8192)]
+           (loop []
+             (let [n (.read in buffer)]
+               (when (pos? n)
+                 (.update digest buffer 0 n)
+                 (recur))))))
+       (apply str (map #(format "%02x" (bit-and % 0xff)) (.digest digest))))
+     :cljs
+     (-> (crypto/createHash "sha256")
+         (.update (fs/readFileSync file-path))
+         (.digest "hex"))))
 
 (defn- no-network-params [params]
   (-> params
@@ -74,8 +100,7 @@
      (when-not (validate/valid? problems)
        (throw (ex-info "generated Kotoba network-effect XMILE is invalid"
                        {:problems problems})))
-     (io/make-parents xmile-path)
-     (spit xmile-path (xml/emit-string doc))
+     (write-text! xmile-path (xml/emit-string doc))
      (write-edn!
       results-path
       {:model/id :kotoba-stack-network-effect-and-entry-barrier
@@ -103,7 +128,7 @@
                                                     checkpoints-years)}]))})
      (write-edn!
       manifest-path
-      {:generated/by "examples/generate_kotoba_network_effect.cljk"
+      {:generated/by "examples/generate_kotoba_network_effect.cljc"
        :generated/source input-path
        :generated/source-sha256 (sha256-file input-path)
        :generated/artifacts

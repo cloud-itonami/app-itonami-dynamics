@@ -4,8 +4,9 @@
    Runs all 4 test suites (`dynamics.core-test`, `dynamics.xmile-test`,
    `dynamics.sysml-test`, `dynamics.provenance-test`) across both:
    - Node / nbb (CI entrypoint:
-       `nbb --classpath src:test:../org-oasis-open-xmile/src:../org-omg-sysmlv2/src:../dsl-core/src test/run_tests.cljc`)
-   - Babashka / JVM Clojure (`bb --classpath src:test:... test/run_tests.cljc`)"
+       `./tools/prepare_kotoba_deps.sh && nbb --classpath src:test:.kotoba-deps/cljc-src test/run_tests.cljc`)
+   - Babashka / JVM Clojure (
+       `./tools/prepare_kotoba_deps.sh && bb --classpath src:test:.kotoba-deps/cljc-src test/run_tests.cljc`)"
   (:require [#?(:clj clojure.test :cljs cljs.test) :as t]
             [dynamics.core-test]
             [dynamics.xmile-test]

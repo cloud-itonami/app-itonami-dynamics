@@ -1,7 +1,10 @@
 ;; nbb.edn -- portable zero-dep library configuration.
-;; All src/ and test/ namespaces use standard portable Clojure/ClojureScript
-;; (clojure.test/cljs.test, clojure.edn); external standard libraries
-;; (org-oasis-open-xmile, org-omg-sysmlv2, dsl-core) are supplied via
-;; `--classpath` (see .github/workflows/ci.yml) so nbb never triggers host
-;; Java dependency resolution on a normal checkout.
+;; All src/, test/, and examples/ namespaces use standard portable
+;; Clojure/ClojureScript (clojure.test/cljs.test, clojure.edn, clojure.pprint);
+;; external standard libraries from the pinned kotoba-lang/kotoba monorepo
+;; (SHA d42d092203eac885f4fccce8ce4b0fb97e49b400: lib/org.oasisOpen.xmile,
+;; lib/org.omg.sysmlv2, lib/kotoba.dslCore, lib/kotoba.coll, lib/kotoba.text)
+;; are staged via `./tools/prepare_kotoba_deps.sh` and supplied via
+;; `--classpath` (see .github/workflows/ci.yml and README.md) so nbb never
+;; triggers host Java dependency resolution on a normal checkout.
 {:paths ["src"]}

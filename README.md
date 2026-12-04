@@ -281,13 +281,13 @@ evidence cannot relabel the whole model as measured.
 ;; => {:status :unobserved, :applied {}, :assumptions-retained [...]}
 ```
 
-Regenerate and validate the six-model XMILE document:
+Regenerate and validate the six-model XMILE document from the pinned
+`kotoba-lang/kotoba` monorepo libraries (`d42d092203eac885f4fccce8ce4b0fb97e49b400`,
+no JVM or pre-existing local sibling checkouts required):
 
 ```bash
-kbb -Sdeps '{:paths ["src" "examples"]
-                  :deps {io.github.kotoba-lang/org-oasis-open-xmile
-                         {:local/root "../org-oasis-open-xmile"}}}' \
-  -M -m generate-kotoba-network-effect
+./tools/prepare_kotoba_deps.sh
+nbb --classpath "src:examples:.kotoba-deps/cljc-src" -m generate-kotoba-network-effect
 ```
 
 **`dynamics.sysml` also has a second, distinct generic shape**: `fleet-model` +
@@ -321,18 +321,18 @@ keeping "not applicable" structurally distinct from "measured and failing"):
 ## Test
 
 ```bash
-# Current dsl-core source authority is .kotoba; use the sibling standards
-# libraries while their pinned dsl-core dependency supplies the compiled CLJ
-# validation surface.
-kbb -Sdeps '{:deps {io.github.kotoba-lang/org-oasis-open-xmile
-                        {:local/root "../org-oasis-open-xmile"}
-                        io.github.kotoba-lang/org-omg-sysmlv2
-                        {:local/root "../org-omg-sysmlv2"}}}' \
-  -M:test -e "(require 'dynamics.core-test 'dynamics.xmile-test 'dynamics.sysml-test)
-              (let [r (clojure.test/run-tests 'dynamics.core-test
-                                              'dynamics.xmile-test
-                                              'dynamics.sysml-test)]
-                (System/exit (+ (:fail r) (:error r))))"
+# Fetch and stage the 5 pinned kotoba-lang/kotoba libraries
+# (SHA d42d092203eac885f4fccce8ce4b0fb97e49b400: org.oasisOpen.xmile,
+# org.omg.sysmlv2, kotoba.dslCore, kotoba.coll, kotoba.text) into
+# .kotoba-deps/cljc-src, then run all 4 test suites on stock nbb and bb
+# (exact CI entrypoint; see .github/workflows/ci.yml).
+./tools/prepare_kotoba_deps.sh
+nbb --classpath "src:test:.kotoba-deps/cljc-src" test/run_tests.cljc
+bb  --classpath "src:test:.kotoba-deps/cljc-src" test/run_tests.cljc
+
+# EDN, provenance, and regional/Tier B audits:
+bb test/examples_edn_check.cljc
+bb test/provenance_check.cljc
 ```
 
 ## The scalar decision core in Kotoba

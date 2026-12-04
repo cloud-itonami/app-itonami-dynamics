@@ -14,24 +14,47 @@ jobs:
           path: dynamics
       - uses: actions/checkout@v4
         with:
-          repository: kotoba-lang/org-oasis-open-xmile
-          path: org-oasis-open-xmile
-      - uses: actions/checkout@v4
-        with:
-          repository: kotoba-lang/org-omg-sysmlv2
-          path: org-omg-sysmlv2
-      - uses: actions/checkout@v4
-        with:
-          repository: kotoba-lang/dsl-core
-          path: dsl-core
-          # pinned: dsl-core's main has since migrated kotoba.dsl.problem to
-          # .kotoba (no longer directly nbb-requireable); this is the SHA
-          # org-oasis-open-xmile/org-omg-sysmlv2's own deps.edn still pin,
-          # which still carries the working .cljc.
-          ref: ac8554fe4c29dc55fc78a850044888dfcc4e1e8b
+          repository: kotoba-lang/kotoba
+          # Pinned public kotoba-lang/kotoba monorepo commit carrying the 5
+          # libraries needed by dynamics.xmile / dynamics.sysml tests and the
+          # 6-model XMILE generator (replaces removed standalone repos).
+          ref: d42d092203eac885f4fccce8ce4b0fb97e49b400
+          sparse-checkout: |
+            lib/org.oasisOpen.xmile
+            lib/org.omg.sysmlv2
+            lib/kotoba.dslCore
+            lib/kotoba.coll
+            lib/kotoba.text
+          path: kotoba
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: npm install -g nbb
-      - working-directory: dynamics
-        run: nbb --classpath "src:test:../org-oasis-open-xmile/src:../org-omg-sysmlv2/src:../dsl-core/src" test/run_tests.cljc
+      - name: Install stock nbb
+        run: npm install -g nbb
+      - name: Install Babashka (bb)
+        run: |
+          set -euo pipefail
+          BB_VERSION="1.12.218"
+          case "$(uname -s)-$(uname -m)" in
+            Linux-x86_64)  bbos=linux-amd64-static ;;
+            Linux-aarch64) bbos=linux-aarch64-static ;;
+            *) echo "Unsupported runner arch: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+          esac
+          mkdir -p "$RUNNER_TEMP/bb/bin"
+          curl -sSfL "https://github.com/babashka/babashka/releases/download/v${BB_VERSION}/babashka-${BB_VERSION}-${bbos}.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/bb/bin" bb
+          echo "$RUNNER_TEMP/bb/bin" >> "$GITHUB_PATH"
+      - name: Stage .cljc classpath from pinned kotoba-lang/kotoba checkout
+        working-directory: dynamics
+        run: ./tools/prepare_kotoba_deps.sh --kotoba-dir ../kotoba --out ../.kotoba-deps
+      - name: Run all 4 test suites (nbb)
+        working-directory: dynamics
+        run: nbb --classpath "src:test:../.kotoba-deps/cljc-src" test/run_tests.cljc
+      - name: Run all 4 test suites (bb)
+        working-directory: dynamics
+        run: bb --classpath "src:test:../.kotoba-deps/cljc-src" test/run_tests.cljc
+      - name: Run EDN & provenance audits (bb)
+        working-directory: dynamics
+        run: |
+          bb test/examples_edn_check.cljc
+          bb test/provenance_check.cljc

@@ -1,3 +1,11 @@
+;; deps.edn -- portable zero-dep library configuration.
+;; External XMILE / SysML v2 / dsl-core libraries are sourced from the pinned
+;; public kotoba-lang/kotoba monorepo (SHA d42d092203eac885f4fccce8ce4b0fb97e49b400,
+;; :deps/root paths lib/org.oasisOpen.xmile, lib/org.omg.sysmlv2,
+;; lib/kotoba.dslCore, lib/kotoba.coll, lib/kotoba.text) via
+;; `./tools/prepare_kotoba_deps.sh` (see .github/workflows/ci.yml and README.md).
 {:paths ["src"]
  :aliases
- {:test {:extra-paths ["test"]}}}
+ {:test {:extra-paths ["test"]}
+  :generate-xmile {:extra-paths ["examples"]
+                   :main-opts ["-m" "generate-kotoba-network-effect"]}}}
