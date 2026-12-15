@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-dynamics
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamidynamics.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-dynamics")
+  (:iri-base "https://itonami.cloud/ns/itonami-dynamics#")
+
+  (class :itonami-dynamics/DynamicsStock
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-dynamics/DomainGovernedArtifact])
+    (:primary-key :itonami-dynamics/entityId)
+    (:required [:itonami-dynamics/entityId :itonami-dynamics/stockName :itonami-dynamics/currentValue :itonami-dynamics/initialValue :itonami-dynamics/unitLabel :itonami-dynamics/isMonitored])
+    (:invariant "For every DynamicsStock, the sum of incoming DynamicsFlow rates equals the sum of outgoing DynamicsFlow rates at steady state.")
+    (:meaning "Structural invariant ensuring every stock has at least one inflow and one outflow to maintain mass balance."))
+
+  (class :itonami-dynamics/DynamicsFlow
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-dynamics/DomainGovernedArtifact])
+    (:primary-key :itonami-dynamics/entityId)
+    (:required [:itonami-dynamics/entityId :itonami-dynamics/flowName :itonami-dynamics/rateValue :itonami-dynamics/sourceStockId :itonami-dynamics/sinkStockId :itonami-dynamics/flowDirection])
+    (:invariant "A DynamicsLoop classified as 'reinforcing' must have an even number of negative flow edges; 'balancing' must have an odd number.")
+    (:meaning "Invariant enforcing that loop polarity is consistent with the sign of all flows within the loop."))
+
+  (class :itonami-dynamics/DynamicsLoop
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-dynamics/DomainGovernedArtifact])
+    (:primary-key :itonami-dynamics/entityId)
+    (:required [:itonami-dynamics/entityId :itonami-dynamics/loopName :itonami-dynamics/loopType :itonami-dynamics/delayCount :itonami-dynamics/dominantLeveragePoint :itonami-dynamics/lastEvaluated])
+    (:invariant "LeveragePointScore.scoreValue must be in [0, 100] and confidenceLevel must be in [0, 1].")
+    (:meaning "Invariant constraining leverage point scores to a valid range."))
+
+  (class :itonami-dynamics/LeveragePointScore
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-dynamics/DomainGovernedArtifact])
+    (:primary-key :itonami-dynamics/entityId)
+    (:required [:itonami-dynamics/entityId :itonami-dynamics/scoreValue :itonami-dynamics/meadowsTier :itonami-dynamics/interventionDescription :itonami-dynamics/confidenceLevel :itonami-dynamics/scoredAt])
+    (:invariant "No two PopulationArchetype instances may share the same regionCode value.")
+    (:meaning "Invariant ensuring no duplicate population archetypes exist for the same region code."))
+
+  (class :itonami-dynamics/PopulationArchetype
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-dynamics/DomainGovernedArtifact])
+    (:primary-key :itonami-dynamics/entityId)
+    (:required [:itonami-dynamics/entityId :itonami-dynamics/regionCode :itonami-dynamics/archetypeName :itonami-dynamics/medianAge :itonami-dynamics/dependencyRatio :itonami-dynamics/urbanizationRate])
+    (:invariant "For any OracleRun, startedAt must be <= completedAt when runStatus is 'completed'.")
+    (:meaning "Invariant ensuring oracle run timestamps are monotonically ordered."))
+
+  (class :itonami-dynamics/OracleRun
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-dynamics/DomainGovernedArtifact])
+    (:primary-key :itonami-dynamics/entityId)
+    (:required [:itonami-dynamics/entityId :itonami-dynamics/runStatus :itonami-dynamics/scenarioFile :itonami-dynamics/resultsFile :itonami-dynamics/startedAt :itonami-dynamics/completedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A single execution of a dynamics oracle simulation against a population archetype scenario."))
+
+  (relation :itonami-dynamics/containsStock
+    (:from :itonami-dynamics/DynamicsLoop)
+    (:to :itonami-dynamics/DynamicsStock)
+    (:foreign-key :itonami-dynamics/entityId))
+
+  (relation :itonami-dynamics/feedsIntoFlow
+    (:from :itonami-dynamics/DynamicsStock)
+    (:to :itonami-dynamics/DynamicsFlow)
+    (:foreign-key :itonami-dynamics/entityId))
+
+  (relation :itonami-dynamics/evaluatesLoop
+    (:from :itonami-dynamics/LeveragePointScore)
+    (:to :itonami-dynamics/DynamicsLoop)
+    (:foreign-key :itonami-dynamics/entityId))
+
+  (relation :itonami-dynamics/simulatesArchetype
+    (:from :itonami-dynamics/OracleRun)
+    (:to :itonami-dynamics/PopulationArchetype)
+    (:foreign-key :itonami-dynamics/entityId))
+
+  (relation :itonami-dynamics/producesScore
+    (:from :itonami-dynamics/OracleRun)
+    (:to :itonami-dynamics/LeveragePointScore)
+    (:foreign-key :itonami-dynamics/entityId))
+
+  (action :itonami-dynamics/score-leverage-point
+    (:target :itonami-dynamics/LeveragePointScore)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Compute a Meadows leverage-point score for a given intervention within a dynamics loop."))
+
+  (action :itonami-dynamics/run-population-oracle
+    (:target :itonami-dynamics/OracleRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate an oracle simulation run against a population aging archetype scenario."))
+
+  (action :itonami-dynamics/register-archetype
+    (:target :itonami-dynamics/PopulationArchetype)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new country or region population aging archetype into the ontology."))
+
+  (action :itonami-dynamics/classify-loop-polarity
+    (:target :itonami-dynamics/DynamicsLoop)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Determine whether a feedback loop is reinforcing or balancing based on flow directions."))
+
+  (action :itonami-dynamics/update-stock-value
+    (:target :itonami-dynamics/DynamicsStock)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Apply a flow rate to update the current value of a dynamics stock."))
+
+)
