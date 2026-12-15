@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-dynamics-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiDynamics",
+  "ontologySha256": "16f1d6721719c050e9397e2e7287ebf66e228afb3213fdfee9827aad19ceb6a5",
+  "ontologyMetadataSha256": "254ead645111af7c7a0ed2682275340deb1799f6106affc79d7a27edcd41eae6",
+  "sdkTreeSha256": "4b28669b41e45a0c9cba2db18c6e64c032697bebf7a044d1d55d5b1824d64666",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "18a9b4924303e8380fbbf159d2b131db78ba8c9f3f39e7edfc206cb027505ea8"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "4cd3fac3641e4ac00011c1ff8014278df90a41058618e6ea5db75c92907beac5"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "a9f8ce3bdf0b4131ba5f88ed3b241ddf1dc68be965f08b3345d7d69d607cf3e3"
+    },
+    {
+      "path": "sdk/ontology/actions/classifyLoopPolarity.ts",
+      "sha256": "481bca3009b3b84a61e836d0d98f529736c3832e543ec30bf32e91df16a8c0a1"
+    },
+    {
+      "path": "sdk/ontology/actions/registerArchetype.ts",
+      "sha256": "1387eb54a054d894f0b669ff19f10b0413d055dc8b35cd5262f3dffb4f2a6f73"
+    },
+    {
+      "path": "sdk/ontology/actions/runPopulationOracle.ts",
+      "sha256": "da076f36203eab4b9b57d2a8e9f0c5efc02ecd34ca7152a0ccc9d47d13bbae2e"
+    },
+    {
+      "path": "sdk/ontology/actions/scoreLeveragePoint.ts",
+      "sha256": "9aeaabd9df7b688a1e2b6d875955eacf88615af1e2969b1698fcaa9c3f4758b5"
+    },
+    {
+      "path": "sdk/ontology/actions/updateStockValue.ts",
+      "sha256": "5b6c27fb8be0ae074422ff3ef312231dcc85a29aee34e5c9a07c1aa33da4719d"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "147d961686f005fb6c5b3a61995d263672db1cb2c5bd8db3d7e847abf1f18743"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "67bbd98a86900a5add787793ec3865a17ccd0b0651d613ebfed33be1e2e2a3ef"
+    },
+    {
+      "path": "sdk/ontology/objects/DynamicsFlow.ts",
+      "sha256": "b65881ea809f40a4680c5a69e56e0b447a6f4808f7c581cd16b994087c20a14a"
+    },
+    {
+      "path": "sdk/ontology/objects/DynamicsLoop.ts",
+      "sha256": "1317b2a41e07a54f1d9fd0042d9dedbb10b41f70d26b457912706c9af0c7ec5c"
+    },
+    {
+      "path": "sdk/ontology/objects/DynamicsStock.ts",
+      "sha256": "c6fa7181ad9377226c3943330f37dca4185f377c59e6b6aade5449825626edcd"
+    },
+    {
+      "path": "sdk/ontology/objects/LeveragePointScore.ts",
+      "sha256": "00e56bb87b0fd85aa0a7e1f28d5a6d4e815f4aa74903e8df86dbf7e43afb9ae6"
+    },
+    {
+      "path": "sdk/ontology/objects/OracleRun.ts",
+      "sha256": "ee1ca5a7f9ba7926b811b6dbcc1de3c9dd09f6de2a9bafe69cffa97ef7b6ad53"
+    },
+    {
+      "path": "sdk/ontology/objects/PopulationArchetype.ts",
+      "sha256": "ff91a02ba3763000dfa73efc511955ed216ecbf943b05a8c781f91c32bd7ca33"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
