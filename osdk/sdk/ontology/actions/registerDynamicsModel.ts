@@ -8,14 +8,20 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace scoreLeveragePoint {
+export namespace registerDynamicsModel {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    confidenceLevel: {
-      displayName: 'ConfidenceLevel';
+    archetype: {
+      displayName: 'Archetype';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,35 +47,53 @@ export namespace scoreLeveragePoint {
       nullable: false;
       type: 'string';
     };
+    flowCount: {
+      displayName: 'FlowCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    interventionDescription: {
-      displayName: 'InterventionDescription';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    meadowsTier: {
-      displayName: 'MeadowsTier';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    scoredAt: {
-      displayName: 'ScoredAt';
+    loopCount: {
+      displayName: 'LoopCount';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'integer';
     };
-    scoreValue: {
-      displayName: 'ScoreValue';
+    modelName: {
+      displayName: 'ModelName';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    regionCode: {
+      displayName: 'RegionCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    stockCount: {
+      displayName: 'StockCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +110,12 @@ export namespace scoreLeveragePoint {
   };
 
   /**
-   * Compute a Meadows leverage-point score for a given intervention within a dynamics loop.
+   * Register a new stock-flow-loop system dynamics model definition with archetype classification and initial stock/flow/loop counts.
    */
   export interface Params {
-    readonly confidenceLevel?: ActionParam.PrimitiveType<'double'> | null;
+    readonly archetype: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,15 +125,21 @@ export namespace scoreLeveragePoint {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly flowCount?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly interventionDescription: ActionParam.PrimitiveType<'string'>;
+    readonly loopCount?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly meadowsTier: ActionParam.PrimitiveType<'string'>;
+    readonly modelName: ActionParam.PrimitiveType<'string'>;
 
-    readonly scoredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly scoreValue: ActionParam.PrimitiveType<'double'>;
+    readonly regionCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly stockCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +149,72 @@ export namespace scoreLeveragePoint {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Compute a Meadows leverage-point score for a given intervention within a dynamics loop.
+     * Register a new stock-flow-loop system dynamics model definition with archetype classification and initial stock/flow/loop counts.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: scoreLeveragePoint.Params,
+      args: registerDynamicsModel.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<scoreLeveragePoint.Params>,
+      args: ReadonlyArray<registerDynamicsModel.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Compute a Meadows leverage-point score for a given intervention within a dynamics loop.
+ * Register a new stock-flow-loop system dynamics model definition with archetype classification and initial stock/flow/loop counts.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [confidenceLevel]
+ * @param {ActionParam.PrimitiveType<"string">} archetype
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} [flowCount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} interventionDescription
- * @param {ActionParam.PrimitiveType<"string">} meadowsTier
- * @param {ActionParam.PrimitiveType<"timestamp">} [scoredAt]
- * @param {ActionParam.PrimitiveType<"double">} scoreValue
+ * @param {ActionParam.PrimitiveType<"integer">} [loopCount]
+ * @param {ActionParam.PrimitiveType<"string">} modelName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} regionCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [stockCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface scoreLeveragePoint extends ActionDefinition<scoreLeveragePoint.Signatures> {
+export interface registerDynamicsModel extends ActionDefinition<registerDynamicsModel.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'scoreLeveragePoint';
-    description: 'Compute a Meadows leverage-point score for a given intervention within a dynamics loop.';
-    displayName: 'Score Leverage Point';
+    apiName: 'registerDynamicsModel';
+    description: 'Register a new stock-flow-loop system dynamics model definition with archetype classification and initial stock/flow/loop counts.';
+    displayName: 'Register Dynamics Model';
     modifiedEntities: {
-      LeveragePointScore: {
+      DynamicsModel: {
         created: true;
         modified: false;
       };
     };
-    parameters: scoreLeveragePoint.ParamsDefinition;
-    rid: 'ri.action.score-leverage-point';
+    parameters: registerDynamicsModel.ParamsDefinition;
+    rid: 'ri.action.register-dynamics-model';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'score-leverage-point';
+    unsanitizedApiName: 'register-dynamics-model';
 
-    signatures: scoreLeveragePoint.Signatures;
+    signatures: registerDynamicsModel.Signatures;
   };
-  apiName: 'scoreLeveragePoint';
+  apiName: 'registerDynamicsModel';
   type: 'action';
-  unsanitizedApiName: 'score-leverage-point';
+  unsanitizedApiName: 'register-dynamics-model';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const scoreLeveragePoint: scoreLeveragePoint = {
-  apiName: 'scoreLeveragePoint',
+export const registerDynamicsModel: registerDynamicsModel = {
+  apiName: 'registerDynamicsModel',
   type: 'action',
-  unsanitizedApiName: 'score-leverage-point',
+  unsanitizedApiName: 'register-dynamics-model',
   osdkMetadata: $osdkMetadata,
 };

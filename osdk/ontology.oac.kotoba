@@ -6,111 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-dynamics")
   (:iri-base "https://itonami.cloud/ns/itonami-dynamics#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :itonami-dynamics/DynamicsStock
+  (class :itonami-dynamics/DynamicsModel
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-dynamics/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :itonami-dynamics/entityId)
-    (:required [:itonami-dynamics/entityId :itonami-dynamics/stockName :itonami-dynamics/currentValue :itonami-dynamics/initialValue :itonami-dynamics/unitLabel :itonami-dynamics/isMonitored])
-    (:invariant "For every DynamicsStock, the sum of incoming DynamicsFlow rates equals the sum of outgoing DynamicsFlow rates at steady state.")
-    (:meaning "Structural invariant ensuring every stock has at least one inflow and one outflow to maintain mass balance."))
+    (:required [:itonami-dynamics/entityId :itonami-dynamics/modelName :itonami-dynamics/archetype :itonami-dynamics/regionCode :itonami-dynamics/stockCount :itonami-dynamics/flowCount :itonami-dynamics/loopCount])
+    (:invariant "For all StockVariable instances: currentValue >= 0 AND inflowRate >= 0 AND outflowRate >= 0.")
+    (:meaning "Structural invariant ensuring every stock variable has well-defined inflow and outflow rates with non-negative values."))
 
-  (class :itonami-dynamics/DynamicsFlow
+  (class :itonami-dynamics/StockVariable
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-dynamics/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :itonami-dynamics/entityId)
-    (:required [:itonami-dynamics/entityId :itonami-dynamics/flowName :itonami-dynamics/rateValue :itonami-dynamics/sourceStockId :itonami-dynamics/sinkStockId :itonami-dynamics/flowDirection])
-    (:invariant "A DynamicsLoop classified as 'reinforcing' must have an even number of negative flow edges; 'balancing' must have an odd number.")
-    (:meaning "Invariant enforcing that loop polarity is consistent with the sign of all flows within the loop."))
+    (:required [:itonami-dynamics/entityId :itonami-dynamics/stockName :itonami-dynamics/unit :itonami-dynamics/initialValue :itonami-dynamics/currentValue :itonami-dynamics/inflowRate :itonami-dynamics/outflowRate])
+    (:invariant "For all FeedbackLoop instances linked to the same DynamicsModel: no two loops may share the same meadowsLeverageTier unless explicitly flagg")
+    (:meaning "Ensures Meadows leverage-point tier assignments are monotonically consistent within a single DynamicsModel."))
 
-  (class :itonami-dynamics/DynamicsLoop
+  (class :itonami-dynamics/FeedbackLoop
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-dynamics/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :itonami-dynamics/entityId)
-    (:required [:itonami-dynamics/entityId :itonami-dynamics/loopName :itonami-dynamics/loopType :itonami-dynamics/delayCount :itonami-dynamics/dominantLeveragePoint :itonami-dynamics/lastEvaluated])
-    (:invariant "LeveragePointScore.scoreValue must be in [0, 100] and confidenceLevel must be in [0, 1].")
-    (:meaning "Invariant constraining leverage point scores to a valid range."))
+    (:required [:itonami-dynamics/entityId :itonami-dynamics/loopName :itonami-dynamics/loopType :itonami-dynamics/meadowsLeverageTier :itonami-dynamics/leverageScore :itonami-dynamics/delaySteps :itonami-dynamics/isDominant])
+    (:invariant "For any ScenarioRun whose simulatedModels include a DynamicsModel: isCalibrated = true AND (runTs - lastCalibrationTs) <= calibrationWindow.")
+    (:meaning "Guarantees that a DynamicsModel used in a ScenarioRun has been calibrated within a configurable recency window."))
 
-  (class :itonami-dynamics/LeveragePointScore
+  (class :itonami-dynamics/ScenarioRun
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-dynamics/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :itonami-dynamics/entityId)
-    (:required [:itonami-dynamics/entityId :itonami-dynamics/scoreValue :itonami-dynamics/meadowsTier :itonami-dynamics/interventionDescription :itonami-dynamics/confidenceLevel :itonami-dynamics/scoredAt])
-    (:invariant "No two PopulationArchetype instances may share the same regionCode value.")
-    (:meaning "Invariant ensuring no duplicate population archetypes exist for the same region code."))
-
-  (class :itonami-dynamics/PopulationArchetype
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-dynamics/DomainGovernedArtifact])
-    (:primary-key :itonami-dynamics/entityId)
-    (:required [:itonami-dynamics/entityId :itonami-dynamics/regionCode :itonami-dynamics/archetypeName :itonami-dynamics/medianAge :itonami-dynamics/dependencyRatio :itonami-dynamics/urbanizationRate])
-    (:invariant "For any OracleRun, startedAt must be <= completedAt when runStatus is 'completed'.")
-    (:meaning "Invariant ensuring oracle run timestamps are monotonically ordered."))
+    (:required [:itonami-dynamics/entityId :itonami-dynamics/scenarioName :itonami-dynamics/interventionDescription :itonami-dynamics/simulationHorizon :itonami-dynamics/resultDigest :itonami-dynamics/peakStockDelta :itonami-dynamics/isApproved])
+    (:invariant "For every KotobaArtifact produced by a ScenarioRun: artifactType = 'results' implies sha256Digest = resultDigest of the producing run.")
+    (:meaning "Binds KotobaArtifact sha256Digest to the ScenarioRun resultDigest to ensure provenance chain integrity."))
 
   (class :itonami-dynamics/OracleRun
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-dynamics/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :itonami-dynamics/entityId)
-    (:required [:itonami-dynamics/entityId :itonami-dynamics/runStatus :itonami-dynamics/scenarioFile :itonami-dynamics/resultsFile :itonami-dynamics/startedAt :itonami-dynamics/completedAt])
+    (:required [:itonami-dynamics/entityId :itonami-dynamics/oracleName :itonami-dynamics/regionCode :itonami-dynamics/dataSources :itonami-dynamics/fitScore :itonami-dynamics/calibrationError :itonami-dynamics/runTs])
+    (:invariant "For any OracleRun or KotobaArtifact with isSigned = true: egressPermitted = true must hold before promotion.")
+    (:meaning "Enforces Green-Cross ADR-2608130100 egress policy by gating OracleRun and KotobaArtifact promotion on egressPermitted."))
+
+  (class :itonami-dynamics/KotobaArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :itonami-dynamics/entityId)
+    (:required [:itonami-dynamics/entityId :itonami-dynamics/artifactType :itonami-dynamics/filePath :itonami-dynamics/sha256Digest :itonami-dynamics/kotobaVersion :itonami-dynamics/isSigned :itonami-dynamics/generatedTs])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A single execution of a dynamics oracle simulation against a population archetype scenario."))
+    (:meaning "A Kotoba S-form specification artifact (XMILE, manifest, provenance) produced by the dynamics pipeline."))
 
   (relation :itonami-dynamics/containsStock
-    (:from :itonami-dynamics/DynamicsLoop)
-    (:to :itonami-dynamics/DynamicsStock)
+    (:from :itonami-dynamics/DynamicsModel)
+    (:to :itonami-dynamics/StockVariable)
     (:foreign-key :itonami-dynamics/entityId))
 
-  (relation :itonami-dynamics/feedsIntoFlow
-    (:from :itonami-dynamics/DynamicsStock)
-    (:to :itonami-dynamics/DynamicsFlow)
+  (relation :itonami-dynamics/definesLoop
+    (:from :itonami-dynamics/DynamicsModel)
+    (:to :itonami-dynamics/FeedbackLoop)
     (:foreign-key :itonami-dynamics/entityId))
 
-  (relation :itonami-dynamics/evaluatesLoop
-    (:from :itonami-dynamics/LeveragePointScore)
-    (:to :itonami-dynamics/DynamicsLoop)
+  (relation :itonami-dynamics/simulatesModel
+    (:from :itonami-dynamics/ScenarioRun)
+    (:to :itonami-dynamics/DynamicsModel)
     (:foreign-key :itonami-dynamics/entityId))
 
-  (relation :itonami-dynamics/simulatesArchetype
+  (relation :itonami-dynamics/validatesModel
     (:from :itonami-dynamics/OracleRun)
-    (:to :itonami-dynamics/PopulationArchetype)
+    (:to :itonami-dynamics/DynamicsModel)
     (:foreign-key :itonami-dynamics/entityId))
 
-  (relation :itonami-dynamics/producesScore
-    (:from :itonami-dynamics/OracleRun)
-    (:to :itonami-dynamics/LeveragePointScore)
+  (relation :itonami-dynamics/producesArtifact
+    (:from :itonami-dynamics/ScenarioRun)
+    (:to :itonami-dynamics/KotobaArtifact)
     (:foreign-key :itonami-dynamics/entityId))
 
-  (action :itonami-dynamics/score-leverage-point
-    (:target :itonami-dynamics/LeveragePointScore)
+  (cross-relation :itonami-dynamics/itonamiDynamicsToRepositoryAnchor
+    (:from :itonami-dynamics/DynamicsModel)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-dynamics/repositoryAnchorId))
+
+  (cross-relation :itonami-dynamics/itonamiDynamicsToCanonicalParent
+    (:from :itonami-dynamics/DynamicsModel)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-dynamics/canonicalTargetId))
+
+  (action :itonami-dynamics/register-dynamics-model
+    (:target :itonami-dynamics/DynamicsModel)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Compute a Meadows leverage-point score for a given intervention within a dynamics loop."))
+    (:meaning "Register a new stock-flow-loop system dynamics model definition with archetype classification and initial stock/flow/loop counts."))
 
-  (action :itonami-dynamics/run-population-oracle
+  (action :itonami-dynamics/calibrate-model
+    (:target :itonami-dynamics/DynamicsModel)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger calibration of a dynamics model against observed data, updating isCalibrated and lastCalibrationTs."))
+
+  (action :itonami-dynamics/score-leverage-points
+    (:target :itonami-dynamics/FeedbackLoop)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Compute Meadows leverage-point score for a feedback loop using dynamics_score_core and update leverageScore and lastScoredTs."))
+
+  (action :itonami-dynamics/execute-scenario-run
+    (:target :itonami-dynamics/ScenarioRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate a simulation run of a dynamics model under specified policy interventions, gated by executionMode and validationDigest."))
+
+  (action :itonami-dynamics/validate-oracle-fit
     (:target :itonami-dynamics/OracleRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiate an oracle simulation run against a population aging archetype scenario."))
+    (:meaning "Run an oracle validation against observed data for a region, computing fitScore and calibrationError."))
 
-  (action :itonami-dynamics/register-archetype
-    (:target :itonami-dynamics/PopulationArchetype)
+  (action :itonami-dynamics/promote-kotoba-artifact
+    (:target :itonami-dynamics/KotobaArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new country or region population aging archetype into the ontology."))
-
-  (action :itonami-dynamics/classify-loop-polarity
-    (:target :itonami-dynamics/DynamicsLoop)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Determine whether a feedback loop is reinforcing or balancing based on flow directions."))
-
-  (action :itonami-dynamics/update-stock-value
-    (:target :itonami-dynamics/DynamicsStock)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Apply a flow rate to update the current value of a dynamics stock."))
+    (:meaning "Promote a generated Kotoba artifact (XMILE, manifest, or provenance) to the governed ontology with integrity digest verification."))
 
 )

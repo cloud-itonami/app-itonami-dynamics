@@ -1,0 +1,210 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-dynamics
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.itonamidynamics.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-dynamics")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 33)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 21294)
+    (:md/sha256 "d534b4cbf87614c44e8f7703048326415c9d02bcf08477e95428d2c26e59afa8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "examples/australia-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1534)
+    (:md/sha256 "31a647b5c41a0ada2756cdb7c5e75371c6706f6a62c2b576deca89733e391c80"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "examples/bangladesh-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 12083)
+    (:md/sha256 "a1b53e80b3da8653d1f0f8186caab07a25b1ee8dfa79008da64fc9a7c1b0b20d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "examples/brazil-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 6240)
+    (:md/sha256 "a3c1f05c91e0b462305a85e9d381f608b6b47d16a5e55eb51a6f7e2d685fe3a8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "examples/canada-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1513)
+    (:md/sha256 "b9446b6b47f13963bc5a04431d0d118d15d83e5e7dcaa7135b04fb9cdbaaa1ea"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "examples/china-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1520)
+    (:md/sha256 "bbf5b8cd05394f56e2b96f4eab241a99ad3f0a354f39ea0b6ebfb5a03bfa8229"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "examples/corruption-discretion-accountability.md")
+    (:md/role :doc)
+    (:md/bytes 2872)
+    (:md/sha256 "26a47a9ca8ff80dd9b5243d6f53537206c95f58f1010f2bcbb5bbe33ad41880d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "examples/europe-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1530)
+    (:md/sha256 "a2554ff6042c0242ba54051caa12f8b77cd5f98a820e4fe0a5196818ffa3ea22"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "examples/france-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1607)
+    (:md/sha256 "93d7e48ca32e74acb40453f207fcdfe509888de9cf3f557848b90a8e6f267839"))
+
+  (instance :gov/DocumentationArtifact :md/doc-10
+    (:md/path "examples/germany-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1724)
+    (:md/sha256 "84aa1d75f8ca2fa9530f9ec01ae54c509001b084c0c24282d44b49a998c7a43f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-11
+    (:md/path "examples/grameen-repayment.md")
+    (:md/role :doc)
+    (:md/bytes 1639)
+    (:md/sha256 "288dcad68a5c6076ad2a85ae747249400060e92f4985275906758585e2f326c0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-12
+    (:md/path "examples/india-population-urbanization.md")
+    (:md/role :doc)
+    (:md/bytes 1503)
+    (:md/sha256 "4628ec448aa53ae839b6eff156523f9392c280265f263a0d703913309b084d6a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-13
+    (:md/path "examples/indonesia-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1692)
+    (:md/sha256 "4da95d033199efd97b0f7907a7d98b9ff2b19691db109efbf724772f00960ad8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-14
+    (:md/path "examples/italy-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1775)
+    (:md/sha256 "47fabf6ee65115eadaafb608028067359cb19ae9c28f09ebf4d7d20542a0706f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-15
+    (:md/path "examples/japan-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1576)
+    (:md/sha256 "864717fc58eda8d9d7b7e81f67cd7d3802d8bbcf2bb97e4f9caa10e53f72e98b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-16
+    (:md/path "examples/korea-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1723)
+    (:md/sha256 "97fcb3d68350d59a8971ddfdc45531f92ddc9a0dddc0053a6f51c7e9be93d023"))
+
+  (instance :gov/DocumentationArtifact :md/doc-17
+    (:md/path "examples/netherlands-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1634)
+    (:md/sha256 "b5a40a612c3dd192286c614b49a7ee60aee9a5be116fc06e8233f9f0b1a1b66a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-18
+    (:md/path "examples/nigeria-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 7885)
+    (:md/sha256 "75881b090940b4b1814488807ed9dc3183c7b275b3c02e57be6ef6efd5a09ea9"))
+
+  (instance :gov/DocumentationArtifact :md/doc-19
+    (:md/path "examples/okinawa-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1703)
+    (:md/sha256 "2e0782cdacb82eed09c0b920870e494b8e0c72015d0ac0b4180654dc4f9ea67c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-20
+    (:md/path "examples/pakistan-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 14581)
+    (:md/sha256 "1c51684ffb92b0e01c9ff6ac74357bea3514908d3371fdeb2d73d3d1349f4cc3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-21
+    (:md/path "examples/singapore-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1792)
+    (:md/sha256 "de410212c4ad88cb046af0019fa1d989e5ca67c3cc52b32a83f4936220d38b5f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-22
+    (:md/path "examples/spain-rent-burden.md")
+    (:md/role :doc)
+    (:md/bytes 1806)
+    (:md/sha256 "875557b0931b165dcd8bb0173bb32405240e5a218be56bb3815f3eae0912abd2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-23
+    (:md/path "examples/sweden-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1552)
+    (:md/sha256 "b5bb10ae76d49d4f372fa9b9786c46c304266ded054bf05f6a29941b61de14bc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-24
+    (:md/path "examples/taiwan-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1706)
+    (:md/sha256 "3d582543982447c6d3879f88a2e32b4ba434b89d3de030058d8eb9d69dafc8a9"))
+
+  (instance :gov/DocumentationArtifact :md/doc-25
+    (:md/path "examples/thailand-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1726)
+    (:md/sha256 "2cf2ed626bf595f8d44715342b0668b130f309c34bc1440689a600cb10f05d18"))
+
+  (instance :gov/DocumentationArtifact :md/doc-26
+    (:md/path "examples/tier-b/README.md")
+    (:md/role :readme)
+    (:md/bytes 5725)
+    (:md/sha256 "a05427ce21cdb3df0451161e64bc89fe48099e01f9ba9a512ea9e85f98670a1f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-27
+    (:md/path "examples/uk-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1581)
+    (:md/sha256 "feeba6589466f9f9ff0653f55a109e50bc76b67a18b40cfecf6ecaa911ddf9da"))
+
+  (instance :gov/DocumentationArtifact :md/doc-28
+    (:md/path "examples/us-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1722)
+    (:md/sha256 "8359a149fd20fb14f402f3597b89f13cbe02a72fc3c9d130c9b3befad08b7f17"))
+
+  (instance :gov/DocumentationArtifact :md/doc-29
+    (:md/path "examples/vietnam-population-aging.md")
+    (:md/role :doc)
+    (:md/bytes 1590)
+    (:md/sha256 "a1303accc052c659452a292aaa0842aefe5a4d9a19fd44b72c078b5d3ae81207"))
+
+  (instance :gov/DocumentationArtifact :md/doc-30
+    (:md/path "examples/world-analysis-topics.md")
+    (:md/role :doc)
+    (:md/bytes 1395)
+    (:md/sha256 "0a45fd0a460043b21b575cb8a5116012a45b375063d6f4e57261cecdb39f69e2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-31
+    (:md/path "examples/world-coverage-index.md")
+    (:md/role :doc)
+    (:md/bytes 1847)
+    (:md/sha256 "d26059b3c52e07f776832e363d0c22242ca18155fbcf41cc3030e490447fafb1"))
+
+  (instance :gov/DocumentationArtifact :md/doc-32
+    (:md/path "hermes/README.md")
+    (:md/role :readme)
+    (:md/bytes 1041)
+    (:md/sha256 "deca5e7ef8a7451b2061e3a77e4d89d04e928d3afc194f5d4a61ef886ca5de8f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-33
+    (:md/path "hermes/profiles/fleet-alloc/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 2486)
+    (:md/sha256 "c31dd8ce6b93faf1cf34c3f28fe6c37975195578e63850ba01130956317826da"))
+
+)

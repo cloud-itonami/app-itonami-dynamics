@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,108 +34,157 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-dynamics under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objDynamicsStock = defineObject({
-  apiName: "DynamicsStock",
-  displayName: "Dynamics Stock",
-  pluralDisplayName: "Dynamics Stocks",
-  description: "A stock variable in a system dynamics model representing accumulated quantity at a point in time.",
+export const objDynamicsModel = defineObject({
+  apiName: "DynamicsModel",
+  displayName: "Dynamics Model",
+  pluralDisplayName: "Dynamics Models",
+  description: "A stock-flow-loop system dynamics model definition containing stocks, flows, and feedback loops for a specific domain archetype.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    modelName: str(),
+    archetype: str(),
+    regionCode: str(),
+    stockCount: int(),
+    flowCount: int(),
+    loopCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objStockVariable = defineObject({
+  apiName: "StockVariable",
+  displayName: "Stock Variable",
+  pluralDisplayName: "Stock Variables",
+  description: "An accumulator state variable in a system dynamics model representing a quantity at a point in time.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     stockName: str(),
-    currentValue: dbl(),
+    unit: str(),
     initialValue: dbl(),
-    unitLabel: str(),
-    isMonitored: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    currentValue: dbl(),
+    inflowRate: dbl(),
+    outflowRate: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objDynamicsFlow = defineObject({
-  apiName: "DynamicsFlow",
-  displayName: "Dynamics Flow",
-  pluralDisplayName: "Dynamics Flows",
-  description: "A flow variable representing rate of change between stocks in a system dynamics model.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    flowName: str(),
-    rateValue: dbl(),
-    sourceStockId: str(),
-    sinkStockId: str(),
-    flowDirection: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDynamicsLoop = defineObject({
-  apiName: "DynamicsLoop",
-  displayName: "Dynamics Loop",
-  pluralDisplayName: "Dynamics Loops",
-  description: "A feedback loop connecting stocks and flows, classified as reinforcing or balancing per Meadows taxonomy.",
+export const objFeedbackLoop = defineObject({
+  apiName: "FeedbackLoop",
+  displayName: "Feedback Loop",
+  pluralDisplayName: "Feedback Loops",
+  description: "A reinforcing or balancing feedback loop connecting stocks and flows, scored against Meadows' leverage-point hierarchy.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -140,61 +192,45 @@ export const objDynamicsLoop = defineObject({
     entityId: str(),
     loopName: str(),
     loopType: str(),
-    delayCount: int(),
-    dominantLeveragePoint: str(),
-    lastEvaluated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    meadowsLeverageTier: int(),
+    leverageScore: dbl(),
+    delaySteps: int(),
+    isDominant: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objLeveragePointScore = defineObject({
-  apiName: "LeveragePointScore",
-  displayName: "Leverage Point Score",
-  pluralDisplayName: "Leverage Point Scores",
-  description: "A scored assessment of intervention leverage within a dynamics loop per Meadows 1999 hierarchy.",
+export const objScenarioRun = defineObject({
+  apiName: "ScenarioRun",
+  displayName: "Scenario Run",
+  pluralDisplayName: "Scenario Runs",
+  description: "A simulation run of a dynamics model under a specific set of policy interventions or exogenous shocks.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    scoreValue: dbl(),
-    meadowsTier: str(),
+    scenarioName: str(),
     interventionDescription: str(),
-    confidenceLevel: dbl(),
-    scoredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPopulationArchetype = defineObject({
-  apiName: "PopulationArchetype",
-  displayName: "Population Archetype",
-  pluralDisplayName: "Population Archetypes",
-  description: "A country or region-level population aging archetype used as input to dynamics simulations.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    regionCode: str(),
-    archetypeName: str(),
-    medianAge: dbl(),
-    dependencyRatio: dbl(),
-    urbanizationRate: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    simulationHorizon: int(),
+    resultDigest: str(),
+    peakStockDelta: dbl(),
+    isApproved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,21 +240,53 @@ export const objOracleRun = defineObject({
   apiName: "OracleRun",
   displayName: "Oracle Run",
   pluralDisplayName: "Oracle Runs",
-  description: "A single execution of a dynamics oracle simulation against a population archetype scenario.",
+  description: "An oracle execution that validates a dynamics model against real-world observed data for a specific region and archetype.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    runStatus: str(),
-    scenarioFile: str(),
-    resultsFile: str(),
-    startedAt: ts(),
-    completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    oracleName: str(),
+    regionCode: str(),
+    dataSources: str(),
+    fitScore: dbl(),
+    calibrationError: dbl(),
+    runTs: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKotobaArtifact = defineObject({
+  apiName: "KotobaArtifact",
+  displayName: "Kotoba Artifact",
+  pluralDisplayName: "Kotoba Artifacts",
+  description: "A Kotoba S-form specification artifact (XMILE, manifest, provenance) produced by the dynamics pipeline.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    artifactType: str(),
+    filePath: str(),
+    sha256Digest: str(),
+    kotobaVersion: str(),
+    isSigned: bool(),
+    generatedTs: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -227,167 +295,175 @@ export const objOracleRun = defineObject({
 export const linkContainsStock = defineLink({
   apiName: "containsStock",
   one: {
-    object: objDynamicsLoop,
+    object: objDynamicsModel,
     metadata: {
-      apiName: "loop",
-      displayName: "loop",
-      pluralDisplayName: "loop",
+      apiName: "stockVariables",
+      displayName: "stockVariables",
+      pluralDisplayName: "stockVariables",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDynamicsStock,
+    object: objStockVariable,
     metadata: {
-      apiName: "stocks",
-      displayName: "stocks",
-      pluralDisplayName: "stocks",
+      apiName: "containingModel",
+      displayName: "containingModel",
+      pluralDisplayName: "containingModel",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFeedsIntoFlow = defineLink({
-  apiName: "feedsIntoFlow",
+export const linkDefinesLoop = defineLink({
+  apiName: "definesLoop",
   one: {
-    object: objDynamicsStock,
+    object: objDynamicsModel,
     metadata: {
-      apiName: "sourceStock",
-      displayName: "sourceStock",
-      pluralDisplayName: "sourceStock",
+      apiName: "feedbackLoops",
+      displayName: "feedbackLoops",
+      pluralDisplayName: "feedbackLoops",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDynamicsFlow,
+    object: objFeedbackLoop,
     metadata: {
-      apiName: "outgoingFlows",
-      displayName: "outgoingFlows",
-      pluralDisplayName: "outgoingFlows",
+      apiName: "definingModel",
+      displayName: "definingModel",
+      pluralDisplayName: "definingModel",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEvaluatesLoop = defineLink({
-  apiName: "evaluatesLoop",
+export const linkSimulatesModel = defineLink({
+  apiName: "simulatesModel",
   one: {
-    object: objLeveragePointScore,
+    object: objScenarioRun,
     metadata: {
-      apiName: "scoredLoop",
-      displayName: "scoredLoop",
-      pluralDisplayName: "scoredLoop",
+      apiName: "simulatedModels",
+      displayName: "simulatedModels",
+      pluralDisplayName: "simulatedModels",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDynamicsLoop,
+    object: objDynamicsModel,
     metadata: {
-      apiName: "scores",
-      displayName: "scores",
-      pluralDisplayName: "scores",
+      apiName: "simulatingRuns",
+      displayName: "simulatingRuns",
+      pluralDisplayName: "simulatingRuns",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSimulatesArchetype = defineLink({
-  apiName: "simulatesArchetype",
-  one: {
-    object: objOracleRun,
-    metadata: {
-      apiName: "archetype",
-      displayName: "archetype",
-      pluralDisplayName: "archetype",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objPopulationArchetype,
-    metadata: {
-      apiName: "runs",
-      displayName: "runs",
-      pluralDisplayName: "runs",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkProducesScore = defineLink({
-  apiName: "producesScore",
+export const linkValidatesModel = defineLink({
+  apiName: "validatesModel",
   one: {
     object: objOracleRun,
     metadata: {
-      apiName: "run",
-      displayName: "run",
-      pluralDisplayName: "run",
+      apiName: "validatedModels",
+      displayName: "validatedModels",
+      pluralDisplayName: "validatedModels",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objLeveragePointScore,
+    object: objDynamicsModel,
     metadata: {
-      apiName: "scores",
-      displayName: "scores",
-      pluralDisplayName: "scores",
+      apiName: "validatingRuns",
+      displayName: "validatingRuns",
+      pluralDisplayName: "validatingRuns",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionScoreLeveragePoint = defineCreateObjectAction({
-  objectType: objLeveragePointScore,
-  apiName: "score-leverage-point",
-  displayName: "Score Leverage Point",
-  description: "Compute a Meadows leverage-point score for a given intervention within a dynamics loop.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    scoreValue: reqDbl(),
-    meadowsTier: reqStr(),
-    interventionDescription: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkProducesArtifact = defineLink({
+  apiName: "producesArtifact",
+  one: {
+    object: objScenarioRun,
+    metadata: {
+      apiName: "producedArtifacts",
+      displayName: "producedArtifacts",
+      pluralDisplayName: "producedArtifacts",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objKotobaArtifact,
+    metadata: {
+      apiName: "producingRuns",
+      displayName: "producingRuns",
+      pluralDisplayName: "producingRuns",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionRunPopulationOracle = defineCreateObjectAction({
-  objectType: objOracleRun,
-  apiName: "run-population-oracle",
-  displayName: "Run Population Oracle",
-  description: "Initiate an oracle simulation run against a population aging archetype scenario.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    runStatus: reqStr(),
-    scenarioFile: reqStr(),
-    resultsFile: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiDynamicsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiDynamicsGovernedRecords",
+      displayName: "itonamiDynamicsGovernedRecords",
+      pluralDisplayName: "itonamiDynamicsGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objDynamicsModel,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionRegisterArchetype = defineCreateObjectAction({
-  objectType: objPopulationArchetype,
-  apiName: "register-archetype",
-  displayName: "Register Archetype",
-  description: "Register a new country or region population aging archetype into the ontology.",
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiDynamicsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiDynamicsDomainItems",
+      displayName: "itonamiDynamicsDomainItems",
+      pluralDisplayName: "itonamiDynamicsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDynamicsModel,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterDynamicsModel = defineCreateObjectAction({
+  objectType: objDynamicsModel,
+  apiName: "register-dynamics-model",
+  displayName: "Register Dynamics Model",
+  description: "Register a new stock-flow-loop system dynamics model definition with archetype classification and initial stock/flow/loop counts.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    modelName: reqStr(),
+    archetype: reqStr(),
     regionCode: reqStr(),
-    archetypeName: reqStr(),
-    medianAge: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,17 +472,36 @@ export const actionRegisterArchetype = defineCreateObjectAction({
   },
 });
 
-export const actionClassifyLoopPolarity = defineCreateObjectAction({
-  objectType: objDynamicsLoop,
-  apiName: "classify-loop-polarity",
-  displayName: "Classify Loop Polarity",
-  description: "Determine whether a feedback loop is reinforcing or balancing based on flow directions.",
+export const actionCalibrateModel = defineCreateObjectAction({
+  objectType: objDynamicsModel,
+  apiName: "calibrate-model",
+  displayName: "Calibrate Model",
+  description: "Trigger calibration of a dynamics model against observed data, updating isCalibrated and lastCalibrationTs.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    modelName: reqStr(),
+    archetype: reqStr(),
+    regionCode: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionScoreLeveragePoints = defineCreateObjectAction({
+  objectType: objFeedbackLoop,
+  apiName: "score-leverage-points",
+  displayName: "Score Leverage Points",
+  description: "Compute Meadows leverage-point score for a feedback loop using dynamics_score_core and update leverageScore and lastScoredTs.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     loopName: reqStr(),
     loopType: reqStr(),
-    delayCount: reqInt(),
+    meadowsLeverageTier: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -415,17 +510,55 @@ export const actionClassifyLoopPolarity = defineCreateObjectAction({
   },
 });
 
-export const actionUpdateStockValue = defineCreateObjectAction({
-  objectType: objDynamicsStock,
-  apiName: "update-stock-value",
-  displayName: "Update Stock Value",
-  description: "Apply a flow rate to update the current value of a dynamics stock.",
+export const actionExecuteScenarioRun = defineCreateObjectAction({
+  objectType: objScenarioRun,
+  apiName: "execute-scenario-run",
+  displayName: "Execute Scenario Run",
+  description: "Initiate a simulation run of a dynamics model under specified policy interventions, gated by executionMode and validationDigest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    stockName: reqStr(),
-    currentValue: reqDbl(),
-    initialValue: reqDbl(),
+    scenarioName: reqStr(),
+    interventionDescription: reqStr(),
+    simulationHorizon: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateOracleFit = defineCreateObjectAction({
+  objectType: objOracleRun,
+  apiName: "validate-oracle-fit",
+  displayName: "Validate Oracle Fit",
+  description: "Run an oracle validation against observed data for a region, computing fitScore and calibrationError.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    oracleName: reqStr(),
+    regionCode: reqStr(),
+    dataSources: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPromoteKotobaArtifact = defineCreateObjectAction({
+  objectType: objKotobaArtifact,
+  apiName: "promote-kotoba-artifact",
+  displayName: "Promote Kotoba Artifact",
+  description: "Promote a generated Kotoba artifact (XMILE, manifest, or provenance) to the governed ontology with integrity digest verification.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    artifactType: reqStr(),
+    filePath: reqStr(),
+    sha256Digest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

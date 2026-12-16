@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DynamicsStock } from './DynamicsStock.js';
+import type { DynamicsModel } from './DynamicsModel.js';
+import type { KotobaArtifact } from './KotobaArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,26 +16,37 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace DynamicsFlow {
+export namespace ScenarioRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'flowDirection'
-    | 'flowName'
     | 'governanceStatus'
-    | 'rateValue'
-    | 'sinkStockId'
-    | 'sourceStockId'
+    | 'interventionDescription'
+    | 'isApproved'
+    | 'ontologyVerificationState'
+    | 'peakStockDelta'
+    | 'repositoryAnchorId'
+    | 'resultDigest'
+    | 'scenarioName'
+    | 'simulationHorizon'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly outgoingFlows: $SingleLinkAccessor<DynamicsStock>;
+    readonly producedArtifacts: KotobaArtifact.ObjectSet;
+    readonly simulatedModels: DynamicsModel.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,39 +74,57 @@ export namespace DynamicsFlow {
     /**
      *   property status: active
      *
-     *   display name: 'FlowDirection'
-     */
-    readonly flowDirection: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FlowName'
-     */
-    readonly flowName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RateValue'
+     *   display name: 'InterventionDescription'
      */
-    readonly rateValue: $PropType['double'] | undefined;
+    readonly interventionDescription: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SinkStockId'
+     *   display name: 'IsApproved'
      */
-    readonly sinkStockId: $PropType['string'] | undefined;
+    readonly isApproved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceStockId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceStockId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PeakStockDelta'
+     */
+    readonly peakStockDelta: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResultDigest'
+     */
+    readonly resultDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScenarioName'
+     */
+    readonly scenarioName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SimulationHorizon'
+     */
+    readonly simulationHorizon: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +140,35 @@ export namespace DynamicsFlow {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<DynamicsFlow, DynamicsFlow.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<ScenarioRun, ScenarioRun.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DynamicsFlow.Props = keyof DynamicsFlow.Props,
-  > = $Osdk.Instance<DynamicsFlow, OPTIONS, K>;
+    K extends keyof ScenarioRun.Props = keyof ScenarioRun.Props,
+  > = $Osdk.Instance<ScenarioRun, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DynamicsFlow.Props = keyof DynamicsFlow.Props,
+    K extends keyof ScenarioRun.Props = keyof ScenarioRun.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface DynamicsFlow extends $ObjectTypeDefinition {
+export interface ScenarioRun extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'DynamicsFlow';
+  apiName: 'ScenarioRun';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: DynamicsFlow.ObjectSet;
-    props: DynamicsFlow.Props;
-    linksType: DynamicsFlow.Links;
-    strictProps: DynamicsFlow.StrictProps;
+    objectSet: ScenarioRun.ObjectSet;
+    props: ScenarioRun.Props;
+    linksType: ScenarioRun.Links;
+    strictProps: ScenarioRun.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'DynamicsFlow';
-    description: 'A flow variable representing rate of change between stocks in a system dynamics model.';
-    displayName: 'Dynamics Flow';
+    apiName: 'ScenarioRun';
+    description: 'A simulation run of a dynamics model under a specific set of policy interventions or exogenous shocks.';
+    displayName: 'Scenario Run';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +176,25 @@ export interface DynamicsFlow extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      outgoingFlows: $ObjectMetadata.Link<DynamicsStock, false>;
+      producedArtifacts: $ObjectMetadata.Link<KotobaArtifact, true>;
+      simulatedModels: $ObjectMetadata.Link<DynamicsModel, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,39 +222,57 @@ export interface DynamicsFlow extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FlowDirection'
-       */
-      flowDirection: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FlowName'
-       */
-      flowName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RateValue'
+       *   display name: 'InterventionDescription'
        */
-      rateValue: $PropertyDef<'double', 'nullable', 'single'>;
+      interventionDescription: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SinkStockId'
+       *   display name: 'IsApproved'
        */
-      sinkStockId: $PropertyDef<'string', 'nullable', 'single'>;
+      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceStockId'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceStockId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PeakStockDelta'
+       */
+      peakStockDelta: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResultDigest'
+       */
+      resultDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScenarioName'
+       */
+      scenarioName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SimulationHorizon'
+       */
+      simulationHorizon: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,7 +286,7 @@ export interface DynamicsFlow extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.DynamicsFlow';
+    rid: 'ri.ScenarioRun';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +294,13 @@ export interface DynamicsFlow extends $ObjectTypeDefinition {
   };
 }
 
-export const DynamicsFlow = {
+export const ScenarioRun = {
   type: 'object',
-  apiName: 'DynamicsFlow',
+  apiName: 'ScenarioRun',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.DynamicsFlow',
+    rid: 'ri.ScenarioRun',
   },
-} satisfies DynamicsFlow & { internalDoNotUseMetadata: { rid: string } } as DynamicsFlow;
+} satisfies ScenarioRun & { internalDoNotUseMetadata: { rid: string } } as ScenarioRun;

@@ -8,14 +8,14 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace runPopulationOracle {
+export namespace executeScenarioRun {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    completedAt: {
-      displayName: 'CompletedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,29 +47,53 @@ export namespace runPopulationOracle {
       nullable: false;
       type: 'string';
     };
-    resultsFile: {
-      displayName: 'ResultsFile';
+    interventionDescription: {
+      displayName: 'InterventionDescription';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    runStatus: {
-      displayName: 'RunStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    scenarioFile: {
-      displayName: 'ScenarioFile';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    startedAt: {
-      displayName: 'StartedAt';
+    isApproved: {
+      displayName: 'IsApproved';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    peakStockDelta: {
+      displayName: 'PeakStockDelta';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resultDigest: {
+      displayName: 'ResultDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    scenarioName: {
+      displayName: 'ScenarioName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    simulationHorizon: {
+      displayName: 'SimulationHorizon';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +110,10 @@ export namespace runPopulationOracle {
   };
 
   /**
-   * Initiate an oracle simulation run against a population aging archetype scenario.
+   * Initiate a simulation run of a dynamics model under specified policy interventions, gated by executionMode and validationDigest.
    */
   export interface Params {
-    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +125,21 @@ export namespace runPopulationOracle {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly resultsFile: ActionParam.PrimitiveType<'string'>;
+    readonly interventionDescription: ActionParam.PrimitiveType<'string'>;
 
-    readonly runStatus: ActionParam.PrimitiveType<'string'>;
+    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly scenarioFile: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly peakStockDelta?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resultDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly scenarioName: ActionParam.PrimitiveType<'string'>;
+
+    readonly simulationHorizon: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +149,72 @@ export namespace runPopulationOracle {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiate an oracle simulation run against a population aging archetype scenario.
+     * Initiate a simulation run of a dynamics model under specified policy interventions, gated by executionMode and validationDigest.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: runPopulationOracle.Params,
+      args: executeScenarioRun.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<runPopulationOracle.Params>,
+      args: ReadonlyArray<executeScenarioRun.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Initiate an oracle simulation run against a population aging archetype scenario.
+ * Initiate a simulation run of a dynamics model under specified policy interventions, gated by executionMode and validationDigest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} resultsFile
- * @param {ActionParam.PrimitiveType<"string">} runStatus
- * @param {ActionParam.PrimitiveType<"string">} scenarioFile
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"string">} interventionDescription
+ * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} [peakStockDelta]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [resultDigest]
+ * @param {ActionParam.PrimitiveType<"string">} scenarioName
+ * @param {ActionParam.PrimitiveType<"integer">} simulationHorizon
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface runPopulationOracle extends ActionDefinition<runPopulationOracle.Signatures> {
+export interface executeScenarioRun extends ActionDefinition<executeScenarioRun.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'runPopulationOracle';
-    description: 'Initiate an oracle simulation run against a population aging archetype scenario.';
-    displayName: 'Run Population Oracle';
+    apiName: 'executeScenarioRun';
+    description: 'Initiate a simulation run of a dynamics model under specified policy interventions, gated by executionMode and validationDigest.';
+    displayName: 'Execute Scenario Run';
     modifiedEntities: {
-      OracleRun: {
+      ScenarioRun: {
         created: true;
         modified: false;
       };
     };
-    parameters: runPopulationOracle.ParamsDefinition;
-    rid: 'ri.action.run-population-oracle';
+    parameters: executeScenarioRun.ParamsDefinition;
+    rid: 'ri.action.execute-scenario-run';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'run-population-oracle';
+    unsanitizedApiName: 'execute-scenario-run';
 
-    signatures: runPopulationOracle.Signatures;
+    signatures: executeScenarioRun.Signatures;
   };
-  apiName: 'runPopulationOracle';
+  apiName: 'executeScenarioRun';
   type: 'action';
-  unsanitizedApiName: 'run-population-oracle';
+  unsanitizedApiName: 'execute-scenario-run';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const runPopulationOracle: runPopulationOracle = {
-  apiName: 'runPopulationOracle',
+export const executeScenarioRun: executeScenarioRun = {
+  apiName: 'executeScenarioRun',
   type: 'action',
-  unsanitizedApiName: 'run-population-oracle',
+  unsanitizedApiName: 'execute-scenario-run',
   osdkMetadata: $osdkMetadata,
 };

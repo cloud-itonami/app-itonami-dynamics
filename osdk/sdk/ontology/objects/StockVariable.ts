@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DynamicsStock } from './DynamicsStock.js';
-import type { LeveragePointScore } from './LeveragePointScore.js';
+import type { DynamicsModel } from './DynamicsModel.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,27 +15,36 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace DynamicsLoop {
+export namespace StockVariable {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'delayCount'
-    | 'dominantLeveragePoint'
+    | 'currentValue'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastEvaluated'
-    | 'loopName'
-    | 'loopType'
+    | 'inflowRate'
+    | 'initialValue'
+    | 'ontologyVerificationState'
+    | 'outflowRate'
+    | 'repositoryAnchorId'
+    | 'stockName'
+    | 'unit'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly loop: DynamicsStock.ObjectSet;
-    readonly scores: $SingleLinkAccessor<LeveragePointScore>;
+    readonly containingModel: $SingleLinkAccessor<DynamicsModel>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,15 +54,9 @@ export namespace DynamicsLoop {
     /**
      *   property status: active
      *
-     *   display name: 'DelayCount'
+     *   display name: 'CurrentValue'
      */
-    readonly delayCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DominantLeveragePoint'
-     */
-    readonly dominantLeveragePoint: $PropType['string'] | undefined;
+    readonly currentValue: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +84,45 @@ export namespace DynamicsLoop {
     /**
      *   property status: active
      *
-     *   display name: 'LastEvaluated'
+     *   display name: 'InflowRate'
      */
-    readonly lastEvaluated: $PropType['timestamp'] | undefined;
+    readonly inflowRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LoopName'
+     *   display name: 'InitialValue'
      */
-    readonly loopName: $PropType['string'] | undefined;
+    readonly initialValue: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LoopType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly loopType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OutflowRate'
+     */
+    readonly outflowRate: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StockName'
+     */
+    readonly stockName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Unit'
+     */
+    readonly unit: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -112,35 +138,35 @@ export namespace DynamicsLoop {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<DynamicsLoop, DynamicsLoop.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<StockVariable, StockVariable.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DynamicsLoop.Props = keyof DynamicsLoop.Props,
-  > = $Osdk.Instance<DynamicsLoop, OPTIONS, K>;
+    K extends keyof StockVariable.Props = keyof StockVariable.Props,
+  > = $Osdk.Instance<StockVariable, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DynamicsLoop.Props = keyof DynamicsLoop.Props,
+    K extends keyof StockVariable.Props = keyof StockVariable.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface DynamicsLoop extends $ObjectTypeDefinition {
+export interface StockVariable extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'DynamicsLoop';
+  apiName: 'StockVariable';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: DynamicsLoop.ObjectSet;
-    props: DynamicsLoop.Props;
-    linksType: DynamicsLoop.Links;
-    strictProps: DynamicsLoop.StrictProps;
+    objectSet: StockVariable.ObjectSet;
+    props: StockVariable.Props;
+    linksType: StockVariable.Links;
+    strictProps: StockVariable.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'DynamicsLoop';
-    description: 'A feedback loop connecting stocks and flows, classified as reinforcing or balancing per Meadows taxonomy.';
-    displayName: 'Dynamics Loop';
+    apiName: 'StockVariable';
+    description: 'An accumulator state variable in a system dynamics model representing a quantity at a point in time.';
+    displayName: 'Stock Variable';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,19 +174,24 @@ export interface DynamicsLoop extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      loop: $ObjectMetadata.Link<DynamicsStock, true>;
-      scores: $ObjectMetadata.Link<LeveragePointScore, false>;
+      containingModel: $ObjectMetadata.Link<DynamicsModel, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,15 +201,9 @@ export interface DynamicsLoop extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DelayCount'
+       *   display name: 'CurrentValue'
        */
-      delayCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DominantLeveragePoint'
-       */
-      dominantLeveragePoint: $PropertyDef<'string', 'nullable', 'single'>;
+      currentValue: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +231,45 @@ export interface DynamicsLoop extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastEvaluated'
+       *   display name: 'InflowRate'
        */
-      lastEvaluated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      inflowRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LoopName'
+       *   display name: 'InitialValue'
        */
-      loopName: $PropertyDef<'string', 'nullable', 'single'>;
+      initialValue: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LoopType'
+       *   display name: 'OntologyVerificationState'
        */
-      loopType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OutflowRate'
+       */
+      outflowRate: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StockName'
+       */
+      stockName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Unit'
+       */
+      unit: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,7 +283,7 @@ export interface DynamicsLoop extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.DynamicsLoop';
+    rid: 'ri.StockVariable';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -242,13 +291,13 @@ export interface DynamicsLoop extends $ObjectTypeDefinition {
   };
 }
 
-export const DynamicsLoop = {
+export const StockVariable = {
   type: 'object',
-  apiName: 'DynamicsLoop',
+  apiName: 'StockVariable',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.DynamicsLoop',
+    rid: 'ri.StockVariable',
   },
-} satisfies DynamicsLoop & { internalDoNotUseMetadata: { rid: string } } as DynamicsLoop;
+} satisfies StockVariable & { internalDoNotUseMetadata: { rid: string } } as StockVariable;

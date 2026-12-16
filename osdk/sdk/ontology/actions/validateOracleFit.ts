@@ -8,25 +8,31 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace classifyLoopPolarity {
+export namespace validateOracleFit {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    calibrationError: {
+      displayName: 'CalibrationError';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    delayCount: {
-      displayName: 'DelayCount';
+    dataSources: {
+      displayName: 'DataSources';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
-    };
-    dominantLeveragePoint: {
-      displayName: 'DominantLeveragePoint';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     egressPermitted: {
@@ -47,29 +53,47 @@ export namespace classifyLoopPolarity {
       nullable: false;
       type: 'string';
     };
+    fitScore: {
+      displayName: 'FitScore';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    lastEvaluated: {
-      displayName: 'LastEvaluated';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    oracleName: {
+      displayName: 'OracleName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    regionCode: {
+      displayName: 'RegionCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    runTs: {
+      displayName: 'RunTs';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    loopName: {
-      displayName: 'LoopName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    loopType: {
-      displayName: 'LoopType';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +110,16 @@ export namespace classifyLoopPolarity {
   };
 
   /**
-   * Determine whether a feedback loop is reinforcing or balancing based on flow directions.
+   * Run an oracle validation against observed data for a region, computing fitScore and calibrationError.
    */
   export interface Params {
+    readonly calibrationError?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly delayCount: ActionParam.PrimitiveType<'integer'>;
-
-    readonly dominantLeveragePoint?: ActionParam.PrimitiveType<'string'> | null;
+    readonly dataSources: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +127,19 @@ export namespace classifyLoopPolarity {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly fitScore?: ActionParam.PrimitiveType<'double'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastEvaluated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly loopName: ActionParam.PrimitiveType<'string'>;
+    readonly oracleName: ActionParam.PrimitiveType<'string'>;
 
-    readonly loopType: ActionParam.PrimitiveType<'string'>;
+    readonly regionCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly runTs?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +149,72 @@ export namespace classifyLoopPolarity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Determine whether a feedback loop is reinforcing or balancing based on flow directions.
+     * Run an oracle validation against observed data for a region, computing fitScore and calibrationError.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: classifyLoopPolarity.Params,
+      args: validateOracleFit.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<classifyLoopPolarity.Params>,
+      args: ReadonlyArray<validateOracleFit.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Determine whether a feedback loop is reinforcing or balancing based on flow directions.
+ * Run an oracle validation against observed data for a region, computing fitScore and calibrationError.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"double">} [calibrationError]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} delayCount
- * @param {ActionParam.PrimitiveType<"string">} [dominantLeveragePoint]
+ * @param {ActionParam.PrimitiveType<"string">} dataSources
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"double">} [fitScore]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastEvaluated]
- * @param {ActionParam.PrimitiveType<"string">} loopName
- * @param {ActionParam.PrimitiveType<"string">} loopType
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} oracleName
+ * @param {ActionParam.PrimitiveType<"string">} regionCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [runTs]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface classifyLoopPolarity extends ActionDefinition<classifyLoopPolarity.Signatures> {
+export interface validateOracleFit extends ActionDefinition<validateOracleFit.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'classifyLoopPolarity';
-    description: 'Determine whether a feedback loop is reinforcing or balancing based on flow directions.';
-    displayName: 'Classify Loop Polarity';
+    apiName: 'validateOracleFit';
+    description: 'Run an oracle validation against observed data for a region, computing fitScore and calibrationError.';
+    displayName: 'Validate Oracle Fit';
     modifiedEntities: {
-      DynamicsLoop: {
+      OracleRun: {
         created: true;
         modified: false;
       };
     };
-    parameters: classifyLoopPolarity.ParamsDefinition;
-    rid: 'ri.action.classify-loop-polarity';
+    parameters: validateOracleFit.ParamsDefinition;
+    rid: 'ri.action.validate-oracle-fit';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'classify-loop-polarity';
+    unsanitizedApiName: 'validate-oracle-fit';
 
-    signatures: classifyLoopPolarity.Signatures;
+    signatures: validateOracleFit.Signatures;
   };
-  apiName: 'classifyLoopPolarity';
+  apiName: 'validateOracleFit';
   type: 'action';
-  unsanitizedApiName: 'classify-loop-polarity';
+  unsanitizedApiName: 'validate-oracle-fit';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const classifyLoopPolarity: classifyLoopPolarity = {
-  apiName: 'classifyLoopPolarity',
+export const validateOracleFit: validateOracleFit = {
+  apiName: 'validateOracleFit',
   type: 'action',
-  unsanitizedApiName: 'classify-loop-polarity',
+  unsanitizedApiName: 'validate-oracle-fit',
   osdkMetadata: $osdkMetadata,
 };

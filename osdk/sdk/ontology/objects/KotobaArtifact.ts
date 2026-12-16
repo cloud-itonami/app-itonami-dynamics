@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DynamicsLoop } from './DynamicsLoop.js';
-import type { OracleRun } from './OracleRun.js';
+import type { ScenarioRun } from './ScenarioRun.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,42 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace LeveragePointScore {
+export namespace KotobaArtifact {
   export type PropertyKeys =
-    | 'confidenceLevel'
+    | 'artifactType'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'filePath'
+    | 'generatedTs'
     | 'governanceStatus'
-    | 'interventionDescription'
-    | 'meadowsTier'
-    | 'scoredAt'
-    | 'scoreValue'
+    | 'isSigned'
+    | 'kotobaVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sha256Digest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly scoredLoop: DynamicsLoop.ObjectSet;
-    readonly scores: $SingleLinkAccessor<OracleRun>;
+    readonly producingRuns: $SingleLinkAccessor<ScenarioRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceLevel'
+     *   display name: 'ArtifactType'
      */
-    readonly confidenceLevel: $PropType['double'] | undefined;
+    readonly artifactType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +78,51 @@ export namespace LeveragePointScore {
     /**
      *   property status: active
      *
+     *   display name: 'FilePath'
+     */
+    readonly filePath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GeneratedTs'
+     */
+    readonly generatedTs: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'InterventionDescription'
+     *   display name: 'IsSigned'
      */
-    readonly interventionDescription: $PropType['string'] | undefined;
+    readonly isSigned: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeadowsTier'
+     *   display name: 'KotobaVersion'
      */
-    readonly meadowsTier: $PropType['string'] | undefined;
+    readonly kotobaVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScoredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly scoredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScoreValue'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly scoreValue: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Sha256Digest'
+     */
+    readonly sha256Digest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -112,35 +138,35 @@ export namespace LeveragePointScore {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<LeveragePointScore, LeveragePointScore.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<KotobaArtifact, KotobaArtifact.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof LeveragePointScore.Props = keyof LeveragePointScore.Props,
-  > = $Osdk.Instance<LeveragePointScore, OPTIONS, K>;
+    K extends keyof KotobaArtifact.Props = keyof KotobaArtifact.Props,
+  > = $Osdk.Instance<KotobaArtifact, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof LeveragePointScore.Props = keyof LeveragePointScore.Props,
+    K extends keyof KotobaArtifact.Props = keyof KotobaArtifact.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface LeveragePointScore extends $ObjectTypeDefinition {
+export interface KotobaArtifact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'LeveragePointScore';
+  apiName: 'KotobaArtifact';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: LeveragePointScore.ObjectSet;
-    props: LeveragePointScore.Props;
-    linksType: LeveragePointScore.Links;
-    strictProps: LeveragePointScore.StrictProps;
+    objectSet: KotobaArtifact.ObjectSet;
+    props: KotobaArtifact.Props;
+    linksType: KotobaArtifact.Links;
+    strictProps: KotobaArtifact.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'LeveragePointScore';
-    description: 'A scored assessment of intervention leverage within a dynamics loop per Meadows 1999 hierarchy.';
-    displayName: 'Leverage Point Score';
+    apiName: 'KotobaArtifact';
+    description: 'A Kotoba S-form specification artifact (XMILE, manifest, provenance) produced by the dynamics pipeline.';
+    displayName: 'Kotoba Artifact';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +174,13 @@ export interface LeveragePointScore extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      scoredLoop: $ObjectMetadata.Link<DynamicsLoop, true>;
-      scores: $ObjectMetadata.Link<OracleRun, false>;
+      producingRuns: $ObjectMetadata.Link<ScenarioRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +189,15 @@ export interface LeveragePointScore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceLevel'
+       *   display name: 'ArtifactType'
        */
-      confidenceLevel: $PropertyDef<'double', 'nullable', 'single'>;
+      artifactType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +225,51 @@ export interface LeveragePointScore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FilePath'
+       */
+      filePath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GeneratedTs'
+       */
+      generatedTs: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'InterventionDescription'
+       *   display name: 'IsSigned'
        */
-      interventionDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      isSigned: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeadowsTier'
+       *   display name: 'KotobaVersion'
        */
-      meadowsTier: $PropertyDef<'string', 'nullable', 'single'>;
+      kotobaVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScoredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      scoredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScoreValue'
+       *   display name: 'RepositoryAnchorId'
        */
-      scoreValue: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Sha256Digest'
+       */
+      sha256Digest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,7 +283,7 @@ export interface LeveragePointScore extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.LeveragePointScore';
+    rid: 'ri.KotobaArtifact';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -242,13 +291,13 @@ export interface LeveragePointScore extends $ObjectTypeDefinition {
   };
 }
 
-export const LeveragePointScore = {
+export const KotobaArtifact = {
   type: 'object',
-  apiName: 'LeveragePointScore',
+  apiName: 'KotobaArtifact',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.LeveragePointScore',
+    rid: 'ri.KotobaArtifact',
   },
-} satisfies LeveragePointScore & { internalDoNotUseMetadata: { rid: string } } as LeveragePointScore;
+} satisfies KotobaArtifact & { internalDoNotUseMetadata: { rid: string } } as KotobaArtifact;
