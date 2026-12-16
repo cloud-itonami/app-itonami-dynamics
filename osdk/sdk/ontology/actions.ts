@@ -1,5 +1,6 @@
-export { classifyLoopPolarity } from './actions/classifyLoopPolarity.js';
-export { registerArchetype } from './actions/registerArchetype.js';
-export { runPopulationOracle } from './actions/runPopulationOracle.js';
-export { scoreLeveragePoint } from './actions/scoreLeveragePoint.js';
-export { updateStockValue } from './actions/updateStockValue.js';
+export { calibrateModel } from './actions/calibrateModel.js';
+export { executeScenarioRun } from './actions/executeScenarioRun.js';
+export { promoteKotobaArtifact } from './actions/promoteKotobaArtifact.js';
+export { registerDynamicsModel } from './actions/registerDynamicsModel.js';
+export { scoreLeveragePoints } from './actions/scoreLeveragePoints.js';
+export { validateOracleFit } from './actions/validateOracleFit.js';

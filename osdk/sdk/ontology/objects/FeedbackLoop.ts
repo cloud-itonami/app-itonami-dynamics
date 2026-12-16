@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { OracleRun } from './OracleRun.js';
+import type { DynamicsModel } from './DynamicsModel.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,36 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace PopulationArchetype {
+export namespace FeedbackLoop {
   export type PropertyKeys =
-    | 'archetypeName'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dependencyRatio'
+    | 'delaySteps'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'medianAge'
-    | 'regionCode'
+    | 'isDominant'
+    | 'leverageScore'
+    | 'loopName'
+    | 'loopType'
+    | 'meadowsLeverageTier'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'urbanizationRate'
     | 'validationDigest';
 
   export interface Links {
-    readonly runs: $SingleLinkAccessor<OracleRun>;
+    readonly definingModel: $SingleLinkAccessor<DynamicsModel>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArchetypeName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly archetypeName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +54,9 @@ export namespace PopulationArchetype {
     /**
      *   property status: active
      *
-     *   display name: 'DependencyRatio'
+     *   display name: 'DelaySteps'
      */
-    readonly dependencyRatio: $PropType['double'] | undefined;
+    readonly delaySteps: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -80,15 +84,45 @@ export namespace PopulationArchetype {
     /**
      *   property status: active
      *
-     *   display name: 'MedianAge'
+     *   display name: 'IsDominant'
      */
-    readonly medianAge: $PropType['double'] | undefined;
+    readonly isDominant: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegionCode'
+     *   display name: 'LeverageScore'
      */
-    readonly regionCode: $PropType['string'] | undefined;
+    readonly leverageScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LoopName'
+     */
+    readonly loopName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LoopType'
+     */
+    readonly loopType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MeadowsLeverageTier'
+     */
+    readonly meadowsLeverageTier: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -98,47 +132,41 @@ export namespace PopulationArchetype {
     /**
      *   property status: active
      *
-     *   display name: 'UrbanizationRate'
-     */
-    readonly urbanizationRate: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<PopulationArchetype, PopulationArchetype.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<FeedbackLoop, FeedbackLoop.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PopulationArchetype.Props = keyof PopulationArchetype.Props,
-  > = $Osdk.Instance<PopulationArchetype, OPTIONS, K>;
+    K extends keyof FeedbackLoop.Props = keyof FeedbackLoop.Props,
+  > = $Osdk.Instance<FeedbackLoop, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PopulationArchetype.Props = keyof PopulationArchetype.Props,
+    K extends keyof FeedbackLoop.Props = keyof FeedbackLoop.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface PopulationArchetype extends $ObjectTypeDefinition {
+export interface FeedbackLoop extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'PopulationArchetype';
+  apiName: 'FeedbackLoop';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: PopulationArchetype.ObjectSet;
-    props: PopulationArchetype.Props;
-    linksType: PopulationArchetype.Links;
-    strictProps: PopulationArchetype.StrictProps;
+    objectSet: FeedbackLoop.ObjectSet;
+    props: FeedbackLoop.Props;
+    linksType: FeedbackLoop.Links;
+    strictProps: FeedbackLoop.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'PopulationArchetype';
-    description: 'A country or region-level population aging archetype used as input to dynamics simulations.';
-    displayName: 'Population Archetype';
+    apiName: 'FeedbackLoop';
+    description: "A reinforcing or balancing feedback loop connecting stocks and flows, scored against Meadows' leverage-point hierarchy.";
+    displayName: 'Feedback Loop';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +174,13 @@ export interface PopulationArchetype extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      runs: $ObjectMetadata.Link<OracleRun, false>;
+      definingModel: $ObjectMetadata.Link<DynamicsModel, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,9 @@ export interface PopulationArchetype extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArchetypeName'
+       *   display name: 'CanonicalTargetId'
        */
-      archetypeName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +201,9 @@ export interface PopulationArchetype extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DependencyRatio'
+       *   display name: 'DelaySteps'
        */
-      dependencyRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      delaySteps: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +231,45 @@ export interface PopulationArchetype extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MedianAge'
+       *   display name: 'IsDominant'
        */
-      medianAge: $PropertyDef<'double', 'nullable', 'single'>;
+      isDominant: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegionCode'
+       *   display name: 'LeverageScore'
        */
-      regionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      leverageScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LoopName'
+       */
+      loopName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LoopType'
+       */
+      loopType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MeadowsLeverageTier'
+       */
+      meadowsLeverageTier: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,17 +279,11 @@ export interface PopulationArchetype extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'UrbanizationRate'
-       */
-      urbanizationRate: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.PopulationArchetype';
+    rid: 'ri.FeedbackLoop';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +291,13 @@ export interface PopulationArchetype extends $ObjectTypeDefinition {
   };
 }
 
-export const PopulationArchetype = {
+export const FeedbackLoop = {
   type: 'object',
-  apiName: 'PopulationArchetype',
+  apiName: 'FeedbackLoop',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.PopulationArchetype',
+    rid: 'ri.FeedbackLoop',
   },
-} satisfies PopulationArchetype & { internalDoNotUseMetadata: { rid: string } } as PopulationArchetype;
+} satisfies FeedbackLoop & { internalDoNotUseMetadata: { rid: string } } as FeedbackLoop;

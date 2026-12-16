@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-dynamics-v1",
   "ontologyApiName": "cloudItonamiAppItonamiDynamics",
-  "ontologySha256": "16f1d6721719c050e9397e2e7287ebf66e228afb3213fdfee9827aad19ceb6a5",
-  "ontologyMetadataSha256": "254ead645111af7c7a0ed2682275340deb1799f6106affc79d7a27edcd41eae6",
-  "sdkTreeSha256": "4b28669b41e45a0c9cba2db18c6e64c032697bebf7a044d1d55d5b1824d64666",
-  "fileCount": 19,
+  "ontologySha256": "b4de65a2bd7fabd6bd3fb55119cbaad41ab6256ec6527ce52a6b6ce5e4c13efd",
+  "ontologyMetadataSha256": "fb1a239d58b90af30df58e99b0d8de2d47a50ab8800aa59d01d56fdd1518813a",
+  "sdkTreeSha256": "68d527e9ae09f75fa852396450ec6dd4910aa9548e8dc0f7d2e601ee9d30a453",
+  "fileCount": 22,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,31 +12,35 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "4cd3fac3641e4ac00011c1ff8014278df90a41058618e6ea5db75c92907beac5"
+      "sha256": "b544adec62f22f695f06fd63ee7b73f2282717fc62723fadfa7f4dcb7b218cc7"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "a9f8ce3bdf0b4131ba5f88ed3b241ddf1dc68be965f08b3345d7d69d607cf3e3"
+      "sha256": "9f3352b03258ed34e3e00450dd11044e86b8af35a26ef24a5781458609f4fd91"
     },
     {
-      "path": "sdk/ontology/actions/classifyLoopPolarity.ts",
-      "sha256": "481bca3009b3b84a61e836d0d98f529736c3832e543ec30bf32e91df16a8c0a1"
+      "path": "sdk/ontology/actions/calibrateModel.ts",
+      "sha256": "25b363f1f0f5b07d67ba0de991850d77e6ef614dbd8ed83515ac8e146c1172f1"
     },
     {
-      "path": "sdk/ontology/actions/registerArchetype.ts",
-      "sha256": "1387eb54a054d894f0b669ff19f10b0413d055dc8b35cd5262f3dffb4f2a6f73"
+      "path": "sdk/ontology/actions/executeScenarioRun.ts",
+      "sha256": "8aa57fd87587711dd32760157ffa4ccfd010fedd9a954123eb9e620e9744e862"
     },
     {
-      "path": "sdk/ontology/actions/runPopulationOracle.ts",
-      "sha256": "da076f36203eab4b9b57d2a8e9f0c5efc02ecd34ca7152a0ccc9d47d13bbae2e"
+      "path": "sdk/ontology/actions/promoteKotobaArtifact.ts",
+      "sha256": "705946777c4448b6fbe119a24f39831d64d2bfc04a049c2503224bbc15f0bf69"
     },
     {
-      "path": "sdk/ontology/actions/scoreLeveragePoint.ts",
-      "sha256": "9aeaabd9df7b688a1e2b6d875955eacf88615af1e2969b1698fcaa9c3f4758b5"
+      "path": "sdk/ontology/actions/registerDynamicsModel.ts",
+      "sha256": "a7680ef2a7e20ebc9869dfa4ff0f330c1e716ebe29502b31f05c500c0cbe997c"
     },
     {
-      "path": "sdk/ontology/actions/updateStockValue.ts",
-      "sha256": "5b6c27fb8be0ae074422ff3ef312231dcc85a29aee34e5c9a07c1aa33da4719d"
+      "path": "sdk/ontology/actions/scoreLeveragePoints.ts",
+      "sha256": "532902a41fab2ff6585b44a36699e3cacc5a2c1fcfd0f6ee7d24baeb8033620f"
+    },
+    {
+      "path": "sdk/ontology/actions/validateOracleFit.ts",
+      "sha256": "43533fd50ea1f425d2b8253b57045de665febdb7accb4bf810e8a597ade2ed2d"
     },
     {
       "path": "sdk/ontology/agents.ts",
@@ -48,35 +52,43 @@
     },
     {
       "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
-      "sha256": "147d961686f005fb6c5b3a61995d263672db1cb2c5bd8db3d7e847abf1f18743"
+      "sha256": "ac53fde8353c9801d02af7d3d3bfeb11ad11ae20d715e847a3bde7fb8a24ea8b"
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "67bbd98a86900a5add787793ec3865a17ccd0b0651d613ebfed33be1e2e2a3ef"
+      "sha256": "55cd99b99b479e4f36bbac31ec070fdee85704d420eb898d52a8e0eacabcbeab"
     },
     {
-      "path": "sdk/ontology/objects/DynamicsFlow.ts",
-      "sha256": "b65881ea809f40a4680c5a69e56e0b447a6f4808f7c581cd16b994087c20a14a"
+      "path": "sdk/ontology/objects/DynamicsModel.ts",
+      "sha256": "b7c06cefc85f6f44a5e9c97a7469d58d75d718e18072cba7c87eb70f146d6334"
     },
     {
-      "path": "sdk/ontology/objects/DynamicsLoop.ts",
-      "sha256": "1317b2a41e07a54f1d9fd0042d9dedbb10b41f70d26b457912706c9af0c7ec5c"
+      "path": "sdk/ontology/objects/FeedbackLoop.ts",
+      "sha256": "79a2f89df45b0c5d6929e695e3b8d9eb1294c6d13f3f2339296b969630bde0e8"
     },
     {
-      "path": "sdk/ontology/objects/DynamicsStock.ts",
-      "sha256": "c6fa7181ad9377226c3943330f37dca4185f377c59e6b6aade5449825626edcd"
-    },
-    {
-      "path": "sdk/ontology/objects/LeveragePointScore.ts",
-      "sha256": "00e56bb87b0fd85aa0a7e1f28d5a6d4e815f4aa74903e8df86dbf7e43afb9ae6"
+      "path": "sdk/ontology/objects/KotobaArtifact.ts",
+      "sha256": "26604c24dc3f2b78e186be27692b3bcf300a10e17f53f66ab3ec3a4901008e15"
     },
     {
       "path": "sdk/ontology/objects/OracleRun.ts",
-      "sha256": "ee1ca5a7f9ba7926b811b6dbcc1de3c9dd09f6de2a9bafe69cffa97ef7b6ad53"
+      "sha256": "18f32912ec73fac4d73284abbb35a459e59ec95e5c5d913d26e8c30a7b274bf9"
     },
     {
-      "path": "sdk/ontology/objects/PopulationArchetype.ts",
-      "sha256": "ff91a02ba3763000dfa73efc511955ed216ecbf943b05a8c781f91c32bd7ca33"
+      "path": "sdk/ontology/objects/RepositoryAnchor.ts",
+      "sha256": "ca39139ad5bfaf4a5272d7ebb840608b9073110a4167b4f1eaf38a7637b7bd84"
+    },
+    {
+      "path": "sdk/ontology/objects/ScenarioRun.ts",
+      "sha256": "8df2de0126c5b84f9e38689af67b0fbcfedae7510c8e9bfcd6feb8fe0d2d2835"
+    },
+    {
+      "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
+      "sha256": "00f1b77e5b6b1d767b69484a17d9ba49a7c9ee11822dbb7888969eeca992ed65"
+    },
+    {
+      "path": "sdk/ontology/objects/StockVariable.ts",
+      "sha256": "e0c92d72e33dbe39c998f276ef352f50a7fcf7bdaeb264bf5f6985aa7a04f248"
     },
     {
       "path": "sdk/ontology/queries.ts",

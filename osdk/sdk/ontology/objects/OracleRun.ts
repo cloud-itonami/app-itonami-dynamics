@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PopulationArchetype } from './PopulationArchetype.js';
-import type { LeveragePointScore } from './LeveragePointScore.js';
+import type { DynamicsModel } from './DynamicsModel.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +17,52 @@ import type {
 
 export namespace OracleRun {
   export type PropertyKeys =
-    | 'completedAt'
+    | 'calibrationError'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'dataSources'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'fitScore'
     | 'governanceStatus'
-    | 'resultsFile'
-    | 'runStatus'
-    | 'scenarioFile'
-    | 'startedAt'
+    | 'ontologyVerificationState'
+    | 'oracleName'
+    | 'regionCode'
+    | 'repositoryAnchorId'
+    | 'runTs'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly archetype: PopulationArchetype.ObjectSet;
-    readonly run: LeveragePointScore.ObjectSet;
+    readonly validatedModels: DynamicsModel.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'CalibrationError'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly calibrationError: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DataSources'
+     */
+    readonly dataSources: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +84,45 @@ export namespace OracleRun {
     /**
      *   property status: active
      *
+     *   display name: 'FitScore'
+     */
+    readonly fitScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResultsFile'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly resultsFile: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunStatus'
+     *   display name: 'OracleName'
      */
-    readonly runStatus: $PropType['string'] | undefined;
+    readonly oracleName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScenarioFile'
+     *   display name: 'RegionCode'
      */
-    readonly scenarioFile: $PropType['string'] | undefined;
+    readonly regionCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunTs'
+     */
+    readonly runTs: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +165,7 @@ export interface OracleRun extends $ObjectTypeDefinition {
     strictProps: OracleRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OracleRun';
-    description: 'A single execution of a dynamics oracle simulation against a population archetype scenario.';
+    description: 'An oracle execution that validates a dynamics model against real-world observed data for a specific region and archetype.';
     displayName: 'Oracle Run';
     icon: {
       type: 'blueprint';
@@ -148,14 +174,13 @@ export interface OracleRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      archetype: $ObjectMetadata.Link<PopulationArchetype, true>;
-      run: $ObjectMetadata.Link<LeveragePointScore, true>;
+      validatedModels: $ObjectMetadata.Link<DynamicsModel, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +189,27 @@ export interface OracleRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'CalibrationError'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      calibrationError: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DataSources'
+       */
+      dataSources: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +231,45 @@ export interface OracleRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FitScore'
+       */
+      fitScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResultsFile'
+       *   display name: 'OntologyVerificationState'
        */
-      resultsFile: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunStatus'
+       *   display name: 'OracleName'
        */
-      runStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      oracleName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScenarioFile'
+       *   display name: 'RegionCode'
        */
-      scenarioFile: $PropertyDef<'string', 'nullable', 'single'>;
+      regionCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunTs'
+       */
+      runTs: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
