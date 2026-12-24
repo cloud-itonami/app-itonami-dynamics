@@ -1,0 +1,15 @@
+#:model{:id :russia-population-aging,
+        :as-of "2026-12-25",
+        :classification :scenario-not-forecast,
+        :interpretation
+        "2-stock Euler integration (dt 0.05yr x 10yr), dependency-free one-time oracle. A scenario, not a forecast. All inputs are United Nations estimates (WPP 2024), not measurements: Rosstat could not be read. Base is 1 July 2023: 145,440,500 persons, 24,149,875 aged 65+. Crimea is counted in Ukraine by WPP and is not included. Birth and death rates and net migration (+27,807) are the WPP values for 2023, the last estimated year. The aging coefficient is derived from the WPP 2013->2023 change (midpoint method, elder death multiple 3.0 assumed, same as Tier A/B).",
+        :oracle {:script "oracle/russia_population_oracle_run.cljc (one-time oracle, not CI/gate)",
+                 :runtime "basilisp 0.5.1 and babashka 1.12.218, byte-identical, macOS arm64",
+                 :source-edn "examples/russia-population-aging-scenarios.edn (mirror checked by grep before run)"},
+        :checkpoints-years [0 1 5 10],
+        :scenarios
+        {
+         :baseline-2023-rates {:checkpoints {0 [145.441 24.15] 1 [144.971 24.562] 5 [143.111 25.98] 10 [140.821 27.309] }}
+         :no-migration {:checkpoints {0 [145.441 24.15] 1 [144.944 24.562] 5 [142.973 25.977] 10 [140.548 27.296] }}
+         :lower-fertility {:checkpoints {0 [145.441 24.15] 1 [144.842 24.562] 5 [142.474 25.964] 10 [139.572 27.25] }}
+         }}

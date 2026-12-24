@@ -90,8 +90,8 @@ cmp bb.edn basilisp.edn
 
 ```
 bb test/mexico_check.cljc        # TOTAL 19 checks, 0 failures
-bb test/examples_edn_check.cljc  # 62 EDN files, 0 failures / parameter status: 29 files, 353 parameters, 0 failures
-bb test/tier_b_check.cljc        # 12 PASS, 0 FAIL (対応国 23)
+bb test/examples_edn_check.cljc  # 66 EDN files, 0 failures / parameter status: 31 files, 371 parameters, 0 failures
+bb test/tier_b_check.cljc        # 12 PASS, 0 FAIL (対応国 25)
 ```
 
 入力を1つ壊すと検査は落ちる。`:e0 10.321914` を `:e0 11.321914` に変えた写しでは:
