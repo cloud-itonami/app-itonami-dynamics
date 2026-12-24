@@ -27,6 +27,117 @@
   {:value 0
    :source "no external paid evaluation receipt observed"}}
 
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:Independent_Developers {:name "independent developers" :initial :initial-independent-developers :unit :developers :basis [:unit-developers]}
+  :Independent_Providers {:name "independent providers" :initial :initial-independent-providers :unit :providers :basis [:unit-providers]}
+  :Independent_Components {:name "independent components" :initial :initial-independent-components :unit :components :basis [:unit-components]}
+  :Active_Organizations {:name "active organizations" :initial :initial-active-organizations :unit :organizations :basis [:unit-organizations]}
+  :Independent_Compute_Nodes {:name "independent compute nodes" :initial :initial-independent-nodes :unit :nodes :basis [:unit-nodes]}
+  :Verified_Receipts {:name "verified receipts" :initial :initial-verified-receipts :unit :receipts :basis [:unit-receipts]}
+  :Entrant_Equivalent_Assets {:name "entrant equivalent assets" :unit :barrier-asset-units :basis [:unit-entrant]}}
+ :model/parameter-status
+ {:common
+    {:owned-capability-providers {:status :measured :sources [:owned-capability-providers] :basis [:observed-start]}
+     :owned-reusable-components {:status :measured :sources [:owned-reusable-components] :basis [:observed-start]}
+     :operator-nodes {:status :measured :sources [:operator-compute-nodes] :basis [:observed-start]}
+     :initial-independent-developers {:status :measured :sources [:independent-developers] :basis [:observed-start]}
+     :initial-independent-providers {:status :measured :sources [:independent-providers] :basis [:observed-start]}
+     :initial-active-organizations {:status :measured :sources [:active-organizations] :basis [:observed-start]}
+     :initial-independent-nodes {:status :measured :sources [:independent-compute-nodes] :basis [:observed-start]}
+     :initial-verified-receipts {:status :measured :sources [:verified-external-receipts] :basis [:observed-start]}
+     :initial-independent-components {:status :unknown}
+     :developer-market {:status :unknown}
+     :organization-market {:status :unknown}
+     :node-market {:status :unknown}
+     :provider-scale {:status :unknown}
+     :component-scale {:status :unknown}
+     :receipt-scale {:status :unknown}
+     :node-scale {:status :unknown}}
+  :scenarios
+   {:conservative
+    {:external-developer-rate {:status :assumed :basis [:named-assumptions]}
+     :developer-network-coefficient {:status :assumed :basis [:named-assumptions]}
+     :provider-productivity {:status :assumed :basis [:named-assumptions]}
+     :component-productivity {:status :assumed :basis [:named-assumptions]}
+     :external-organization-rate {:status :assumed :basis [:named-assumptions]}
+     :stack-network-coefficient {:status :assumed :basis [:named-assumptions]}
+     :external-node-rate {:status :assumed :basis [:named-assumptions]}
+     :node-demand-coefficient {:status :assumed :basis [:named-assumptions]}
+     :receipts-per-organization {:status :assumed :basis [:named-assumptions]}
+     :receipts-per-node {:status :assumed :basis [:named-assumptions]}
+     :complement-value-weight {:status :assumed :basis [:named-assumptions]}
+     :technical-base-units {:status :assumed :basis [:named-assumptions]}
+     :provider-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :component-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :receipt-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :organization-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :node-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :entrant-replication-throughput {:status :assumed :basis [:named-assumptions]}
+     :entrant-cost-per-unit {:status :assumed :basis [:named-assumptions]}
+     :fixed-technical-cost {:status :assumed :basis [:named-assumptions]}}
+    :base
+    {:external-developer-rate {:status :assumed :basis [:named-assumptions]}
+     :developer-network-coefficient {:status :assumed :basis [:named-assumptions]}
+     :provider-productivity {:status :assumed :basis [:named-assumptions]}
+     :component-productivity {:status :assumed :basis [:named-assumptions]}
+     :external-organization-rate {:status :assumed :basis [:named-assumptions]}
+     :stack-network-coefficient {:status :assumed :basis [:named-assumptions]}
+     :external-node-rate {:status :assumed :basis [:named-assumptions]}
+     :node-demand-coefficient {:status :assumed :basis [:named-assumptions]}
+     :receipts-per-organization {:status :assumed :basis [:named-assumptions]}
+     :receipts-per-node {:status :assumed :basis [:named-assumptions]}
+     :complement-value-weight {:status :assumed :basis [:named-assumptions]}
+     :technical-base-units {:status :assumed :basis [:named-assumptions]}
+     :provider-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :component-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :receipt-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :organization-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :node-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :entrant-replication-throughput {:status :assumed :basis [:named-assumptions]}
+     :entrant-cost-per-unit {:status :assumed :basis [:named-assumptions]}
+     :fixed-technical-cost {:status :assumed :basis [:named-assumptions]}}
+    :upside
+    {:external-developer-rate {:status :assumed :basis [:named-assumptions]}
+     :developer-network-coefficient {:status :assumed :basis [:named-assumptions]}
+     :provider-productivity {:status :assumed :basis [:named-assumptions]}
+     :component-productivity {:status :assumed :basis [:named-assumptions]}
+     :external-organization-rate {:status :assumed :basis [:named-assumptions]}
+     :stack-network-coefficient {:status :assumed :basis [:named-assumptions]}
+     :external-node-rate {:status :assumed :basis [:named-assumptions]}
+     :node-demand-coefficient {:status :assumed :basis [:named-assumptions]}
+     :receipts-per-organization {:status :assumed :basis [:named-assumptions]}
+     :receipts-per-node {:status :assumed :basis [:named-assumptions]}
+     :complement-value-weight {:status :assumed :basis [:named-assumptions]}
+     :technical-base-units {:status :assumed :basis [:named-assumptions]}
+     :provider-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :component-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :receipt-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :organization-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :node-barrier-weight {:status :assumed :basis [:named-assumptions]}
+     :entrant-replication-throughput {:status :assumed :basis [:named-assumptions]}
+     :entrant-cost-per-unit {:status :assumed :basis [:named-assumptions]}
+     :fixed-technical-cost {:status :assumed :basis [:named-assumptions]}}}}
+ :model/status-basis
+ {:observed-start {:in [:file "README.md"]
+    :text "They combine dated observed starting stocks with named conservative/base/upside assumptions"}
+  :named-assumptions {:in [:file "README.md"]
+    :text "named conservative/base/upside assumptions"}
+  :unit-developers {:in [:model/observed-evidence :independent-developers :source]
+    :text "independent adopters"}
+  :unit-providers {:in [:model/observed-evidence :independent-providers :source]
+    :text "capability provider"}
+  :unit-components {:in [:file "README.md"]
+    :text "component weight * all components"}
+  :unit-organizations {:in [:file "README.md"]
+    :text "organization weight * active organizations"}
+  :unit-nodes {:in [:file "README.md"]
+    :text "node weight * all compute nodes"}
+  :unit-receipts {:in [:file "README.md"]
+    :text "receipt weight * verified receipts"}
+  :unit-entrant {:in [:file "README.md"]
+    :text "Barrier_Asset_Units / entrant replication throughput"}}
  :common
  {:initial-independent-developers 0
   :owned-capability-providers 57

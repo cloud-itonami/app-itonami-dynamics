@@ -9,6 +9,40 @@
   :tfr2024 {:value 1.0 :note "日本1.2を下回る。モデル入力には使わない" :source "same"}
   :e2024 {:value 7.94 :unit :million :note "11.93%。60歳以上20.69%とは別" :source "Wikipedia編纂値(二次)。一次の直接確認は未"}
   :e60-2024 {:value 20.69 :unit :percent :note "60歳以上。65歳以上と混同しない" :source "MSDHS"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :secondary? true :basis [:p2024]}
+     :e0 {:status :measured :sources [:e2024] :secondary? true :basis [:e2024]}
+     :birth-rate {:status :derived :sources [:births2024] :formula [:/ {:evidence :births2024} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths2024] :formula [:/ {:evidence :deaths2024} {:param :p0}] :basis [:births-deaths]}
+     :net-migration {:status :assumed :basis [:net-migration]}
+     :aging-coef {:status :assumed :basis [:coefficients]}
+     :elder-death-multiple {:status :assumed :basis [:coefficients]}}
+  :scenarios
+   {:lower-fertility
+    {:birth-rate {:status :assumed :basis [:lower-fertility]}}
+    :faster-aging
+    {:aging-coef {:status :assumed :basis [:faster-aging]}}}}
+ :model/status-basis
+ {:p2024 {:in [:model/observed-evidence :p2024 :source]
+    :text "DOPA登録人口(二次引用)"}
+  :e2024 {:in [:model/observed-evidence :e2024 :source]
+    :text "Wikipedia編纂値(二次)。一次の直接確認は未"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生・死亡は2024登録実績"}
+  :net-migration {:in [:model/interpretation]
+    :text "純移民はゼロ仮定"}
+  :coefficients {:in [:file "examples/thailand-population-aging.md"]
+    :text "高齢化係数と高齢死亡倍率は感度仮定"}
+  :lower-fertility {:in [:scenarios :lower-fertility :label]
+    :text "感度"}
+  :faster-aging {:in [:scenarios :faster-aging :label]
+    :text "感度"}}
  :common
  {:p0 65.95 :e0 7.94 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

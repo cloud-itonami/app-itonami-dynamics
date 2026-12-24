@@ -10,6 +10,40 @@
   :tfr2024 {:value 1.43 :note "first estimate。2025年1.42" :source "CBS"}
   :e2024 {:value 3.79 :unit :million :note "21%相当。2025年値は22%超え" :source "CBS forecast news + derived"}
   :net-migration {:value 0.1095 :unit :million-per-year :note "総増103千と自然増減-6.5千の残差" :source "derived"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :basis [:p2024]}
+     :e0 {:status :derived :sources [:e2024] :basis [:e2024]}
+     :birth-rate {:status :derived :sources [:births2024] :formula [:/ {:evidence :births2024} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths2024] :formula [:/ {:evidence :deaths2024} {:param :p0}] :basis [:births-deaths]}
+     :net-migration {:status :derived :sources [:net-migration] :basis [:net-migration-residual]}
+     :aging-coef {:status :assumed :basis [:coefficients]}
+     :elder-death-multiple {:status :assumed :basis [:coefficients]}}
+  :scenarios
+   {:low-migration
+    {:net-migration {:status :assumed :basis [:low-migration]}}
+    :faster-aging
+    {:aging-coef {:status :assumed :basis [:faster-aging]}}}}
+ :model/status-basis
+ {:p2024 {:in [:model/observed-evidence :p2024 :source]
+    :text "CBS News 2025/05"}
+  :e2024 {:in [:model/observed-evidence :e2024 :note]
+    :text "21%相当"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生・死亡・総人口はCBS 2024実績"}
+  :net-migration-residual {:in [:model/interpretation]
+    :text "純移民は残差"}
+  :coefficients {:in [:file "examples/netherlands-population-aging.md"]
+    :text "高齢化係数と高齢死亡倍率は感度仮定"}
+  :low-migration {:in [:scenarios :low-migration :label]
+    :text "感度"}
+  :faster-aging {:in [:scenarios :faster-aging :label]
+    :text "感度"}}
  :common
  {:p0 18.05 :e0 3.79 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

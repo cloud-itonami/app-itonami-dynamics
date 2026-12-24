@@ -12,6 +12,57 @@
   :coefficients
   {:value :unmeasured
    :source "体制別の独占・裁量・説明責任の実測係数は本モデルに未投入。以下はすべて明示した感度仮定"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:C {:name "汚職" :initial :c0 :unit :share-0-to-1 :basis [:unit-C]}
+  :H {:name "隠蔽" :initial :h0 :unit :share-0-to-1 :basis [:unit-H]}}
+ :model/parameter-status
+ {:common
+    {:c0 {:status :assumed :basis [:coefficients]}
+     :h0 {:status :assumed :basis [:coefficients]}
+     :b1-onset {:status :assumed :basis [:coefficients]}
+     :b2-clear {:status :assumed :basis [:coefficients]}
+     :a1-learn {:status :assumed :basis [:coefficients]}
+     :a2-break {:status :assumed :basis [:coefficients]}}
+  :scenarios
+   {:centralized-low-accountability
+    {:monopoly {:status :assumed :basis [:coefficients]}
+     :discretion {:status :assumed :basis [:coefficients]}
+     :accountability {:status :assumed :basis [:coefficients]}
+     :shield {:status :assumed :basis [:coefficients]}
+     :norm {:status :assumed :basis [:coefficients]}}
+    :electoral-authoritarian
+    {:monopoly {:status :assumed :basis [:coefficients]}
+     :discretion {:status :assumed :basis [:coefficients]}
+     :accountability {:status :assumed :basis [:coefficients]}
+     :shield {:status :assumed :basis [:coefficients]}
+     :norm {:status :assumed :basis [:coefficients]}}
+    :reform-mid
+    {:monopoly {:status :assumed :basis [:coefficients]}
+     :discretion {:status :assumed :basis [:coefficients]}
+     :accountability {:status :assumed :basis [:coefficients]}
+     :shield {:status :assumed :basis [:coefficients]}
+     :norm {:status :assumed :basis [:coefficients]}}
+    :polycentric-high-accountability
+    {:monopoly {:status :assumed :basis [:coefficients]}
+     :discretion {:status :assumed :basis [:coefficients]}
+     :accountability {:status :assumed :basis [:coefficients]}
+     :shield {:status :assumed :basis [:coefficients]}
+     :norm {:status :assumed :basis [:coefficients]}}
+    :democratic-full
+    {:monopoly {:status :assumed :basis [:coefficients]}
+     :discretion {:status :assumed :basis [:coefficients]}
+     :accountability {:status :assumed :basis [:coefficients]}
+     :shield {:status :assumed :basis [:coefficients]}
+     :norm {:status :assumed :basis [:coefficients]}}}}
+ :model/status-basis
+ {:coefficients {:in [:model/observed-evidence :coefficients :source]
+    :text "以下はすべて明示した感度仮定"}
+  :unit-C {:in [:file "examples/corruption-discretion-accountability.md"]
+    :text "汚職取引の占有率 (0..1)"}
+  :unit-H {:in [:file "examples/corruption-discretion-accountability.md"]
+    :text "隠蔽能力 (資金・結束・ノウハウ、0..1)"}}
  :common
  {:c0 0.05
   :h0 0.10

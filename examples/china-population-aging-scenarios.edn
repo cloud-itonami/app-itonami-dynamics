@@ -11,6 +11,39 @@
   :births2025 {:value 7.92 :unit :million :source "same"}
   :deaths2025 {:value 11.31 :unit :million :source "same"}
   :e65-2025 {:value 223.65 :unit :million :note "15.9%" :source "chinaorbit.com 2026年集計(NBS値として引用)"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :secondary? true :basis [:p2024]}
+     :e0 {:status :measured :sources [:e65-2024] :secondary? true :basis [:e65-2024]}
+     :aging-coef {:status :assumed :basis [:coefficients]}
+     :elder-death-multiple {:status :assumed :basis [:coefficients]}}
+  :scenarios
+   {:baseline-2024-rates
+    {:birth-rate {:status :derived :sources [:births2024] :formula [:/ {:evidence :births2024} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths2024] :formula [:/ {:evidence :deaths2024} {:param :p0}] :basis [:births-deaths]}}
+    :low-fertility-2025-rates
+    {:birth-rate {:status :derived :sources [:births2025] :formula [:/ {:evidence :births2025} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths2025] :formula [:/ {:evidence :deaths2025} {:param :p0}] :basis [:births-deaths]}}
+    :slower-aging
+    {:birth-rate {:status :derived :sources [:births2025] :formula [:/ {:evidence :births2025} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths2025] :formula [:/ {:evidence :deaths2025} {:param :p0}] :basis [:births-deaths]}
+     :aging-coef {:status :assumed :basis [:slower-aging]}}}}
+ :model/status-basis
+ {:p2024 {:in [:model/observed-evidence :p2024 :source]
+    :text "NBS 2024年統計公報(複数二次報道で一致)"}
+  :e65-2024 {:in [:model/observed-evidence :e65-2024 :source]
+    :text "NBS 2024年(二次報道で一致)"}
+  :coefficients {:in [:model/interpretation]
+    :text "高齢化係数aと高齢死亡倍率は感度仮定"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生・死亡は2024/2025年NBS実測率"}
+  :slower-aging {:in [:scenarios :slower-aging :label]
+    :text "感度"}}
  :common
  {:p0 1408.28 :e0 220.23 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

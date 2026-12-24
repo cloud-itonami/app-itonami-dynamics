@@ -9,6 +9,38 @@
   :tfr2024 {:value 1.25 :note "低下中。入力には使わない" :source "StatCan"}
   :e2025 {:value 8.14 :unit :million :note "19.5%。2025年7月1日" :source "fedogu集計(StatCan)"}
   :net-migration2024 {:value 0.724586 :unit :million-per-year :note "全年成長の97.3%" :source "StatCan"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :basis [:p2024]}
+     :e0 {:status :derived :sources [:e2025] :basis [:e0]}
+     :birth-rate {:status :derived :sources [:births2024] :formula [:/ {:evidence :births2024} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths2024] :formula [:/ {:evidence :deaths2024} {:param :p0}] :basis [:births-deaths]}
+     :net-migration {:status :measured :sources [:net-migration2024] :basis [:births-deaths]}
+     :aging-coef {:status :assumed :basis [:coefficients]}
+     :elder-death-multiple {:status :assumed :basis [:coefficients]}}
+  :scenarios
+   {:low-migration
+    {:net-migration {:status :assumed :basis [:low-migration]}}
+    :faster-aging
+    {:aging-coef {:status :assumed :basis [:faster-aging]}}}}
+ :model/status-basis
+ {:p2024 {:in [:model/observed-evidence :p2024 :source]
+    :text "StatCan The Daily 2025-03-19"}
+  :e0 {:in [:file "examples/canada-population-aging.md"]
+    :text "約8.1M (2024年末、19.5%相当)"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生はStatCan 2024実績、死亡は2024年推計、純移民は2024年実績(724,586)"}
+  :coefficients {:in [:model/interpretation]
+    :text "高齢化係数と高齢死亡倍率は感度仮定"}
+  :low-migration {:in [:scenarios :low-migration :label]
+    :text "感度"}
+  :faster-aging {:in [:scenarios :faster-aging :label]
+    :text "感度"}}
  :common
  {:p0 41.529 :e0 8.10 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

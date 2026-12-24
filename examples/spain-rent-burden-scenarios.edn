@@ -8,6 +8,37 @@
   :rent-growth-fotocasa {:value 14.0 :unit :percent-per-year :source "Fotocasa 2024 (同社blogの二次)"}
   :overburden2024 {:value 16.7 :unit :percent :source "Eurostat ilc_mded01 TOTAL/TOTAL 2024"}
   :overburden-trend {:value [18.2 17.8 17.2 16.7] :unit :percent :note "2021-2024年、低下傾向" :source "same"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:R {:name "家賃指数" :initial :r0 :unit :index-2024-is-100 :basis [:unit-R]}
+  :B {:name "住宅費負担率" :initial :b0 :unit :percent}}
+ :model/parameter-status
+ {:common
+    {:r0 {:status :assumed :sources [:rent-index2024] :basis [:r0-definition]}
+     :b0 {:status :measured :sources [:overburden2024] :basis [:b0]}
+     :wage-growth {:status :assumed :basis [:wage-coupling]}
+     :coupling {:status :assumed :basis [:wage-coupling]}}
+  :scenarios
+   {:idealista-pace
+    {:rent-growth {:status :measured :sources [:rent-growth-idealista] :secondary? true :basis [:rent-growth]}}
+    :fotocasa-pace
+    {:rent-growth {:status :measured :sources [:rent-growth-fotocasa] :secondary? true :basis [:rent-growth]}}
+    :cooling
+    {:rent-growth {:status :assumed :basis [:cooling]}}}}
+ :model/status-basis
+ {:r0-definition {:in [:model/observed-evidence :rent-index2024 :source]
+    :text "定義"}
+  :b0 {:in [:model/interpretation]
+    :text "負担率起点はEurostat実測"}
+  :wage-coupling {:in [:model/interpretation]
+    :text "賃金上昇率と結合係数は感度仮定"}
+  :rent-growth {:in [:model/interpretation]
+    :text "家賃上昇率はIdealista・Fotocasa 2024実績"}
+  :cooling {:in [:scenarios :cooling :label]
+    :text "感度"}
+  :unit-R {:in [:model/observed-evidence :rent-index2024 :note]
+    :text "2024年を基準 (=100)"}}
  :common
  {:r0 100.0 :b0 16.7 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

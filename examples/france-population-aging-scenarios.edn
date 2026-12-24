@@ -10,6 +10,36 @@
   :p2026 {:value 69.1 :unit :million :note "2026年1月1日推計" :source "INSEE (rmx報道)"}
   :e-share-2026 {:value 22.0 :unit :percent :note "2026年1月1日。2024年水準は近似" :source "same"}
   :net-migration {:value 0.152 :unit :million-per-year :note "2024年純移入+152千人" :source "demographer集計"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :unknown}
+     :e0 {:status :unknown}
+     :birth-rate {:status :derived :sources [:births2024] :formula [:/ {:evidence :births2024} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths2024] :formula [:/ {:evidence :deaths2024} {:param :p0}] :basis [:births-deaths]}
+     :net-migration {:status :derived :sources [:net-migration] :basis [:net-migration-residual]}
+     :aging-coef {:status :assumed :basis [:coefficients]}
+     :elder-death-multiple {:status :assumed :basis [:coefficients]}}
+  :scenarios
+   {:low-migration
+    {:net-migration {:status :assumed :basis [:low-migration]}}
+    :faster-aging
+    {:aging-coef {:status :assumed :basis [:faster-aging]}}}}
+ :model/status-basis
+ {:births-deaths {:in [:model/interpretation]
+    :text "出生・死亡はINSEE 2024実績"}
+  :net-migration-residual {:in [:model/interpretation]
+    :text "純移民は残差"}
+  :coefficients {:in [:model/interpretation]
+    :text "高齢化係数と高齢死亡倍率は感度仮定"}
+  :low-migration {:in [:scenarios :low-migration :label]
+    :text "感度"}
+  :faster-aging {:in [:scenarios :faster-aging :label]
+    :text "感度"}}
  :common
  {:p0 68.93 :e0 14.93 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

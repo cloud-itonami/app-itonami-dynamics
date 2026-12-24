@@ -1,7 +1,7 @@
 {:generated/by "examples/generate_kotoba_network_effect.cljc",
  :generated/source "examples/kotoba-network-effect-scenarios.edn",
  :generated/source-sha256
- "1835275b527f423b1581301b58ced3a152f5b4761eade1d9c5b32e6b046b1912",
+ "5ea61dcae0b74a2d46173505fbf825301ce1e4bd686e004945cb8a780047738c",
  :generated/artifacts
  [{:path "examples/generated/kotoba-network-effect-scenarios.xmile",
    :sha256

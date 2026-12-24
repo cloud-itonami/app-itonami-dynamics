@@ -46,3 +46,7 @@
 (doseq [[f p] failures] (println "FAIL" f p))
 (println (count files) "EDN files," (count failures) "failures")
 (when (seq failures) (System/exit 1))
+
+;; AWAI-3366: parameter status and stock units, run with this audit so that every
+;; place that runs the EDN audit covers them.
+(load-file (str (io/file root "test/parameter_status_check.cljc")))

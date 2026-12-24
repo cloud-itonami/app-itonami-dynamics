@@ -10,6 +10,40 @@
   :tfr {:value 1.9 :source "UN WPP 2024"}
   :working-age-share {:value 68 :unit :percent :note "2025年、2030年代に約69%でピーク" :source "UN WPP 2024"}
   :peak {:value "約17.0億・2060年代初頭" :source "UN WPP 2024"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :U {:name "都市人口" :initial :u0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :secondary? true :basis [:p2024]}
+     :u0 {:status :measured :sources [:urban2024] :secondary? true :basis [:urban2024]}
+     :urbanization-coef {:status :assumed :basis [:urbanization]}}
+  :scenarios
+   {:baseline-srs-2024
+    {:birth-rate {:status :measured :sources [:cbr2024] :basis [:births-deaths]}
+     :death-rate {:status :measured :sources [:cdr2024] :basis [:births-deaths]}}
+    :lower-fertility
+    {:birth-rate {:status :assumed :basis [:lower-fertility]}
+     :death-rate {:status :measured :sources [:cdr2024] :basis [:births-deaths]}}
+    :faster-urbanization
+    {:birth-rate {:status :measured :sources [:cbr2024] :basis [:births-deaths]}
+     :death-rate {:status :measured :sources [:cdr2024] :basis [:births-deaths]}
+     :urbanization-coef {:status :assumed :basis [:faster-urbanization]}}}}
+ :model/status-basis
+ {:p2024 {:in [:model/observed-evidence :p2024 :source]
+    :text "Worldometer 2024 (UN WPP 2024準拠)"}
+  :urban2024 {:in [:model/observed-evidence :urban2024 :note]
+    :text "36.6%"}
+  :urbanization {:in [:model/interpretation]
+    :text "都市化係数は感度仮定"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生・死亡はSRS 2024実測率"}
+  :lower-fertility {:in [:scenarios :lower-fertility :label]
+    :text "感度"}
+  :faster-urbanization {:in [:scenarios :faster-urbanization :label]
+    :text "感度"}}
  :common
  {:p0 1450.936 :u0 530.387 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]
