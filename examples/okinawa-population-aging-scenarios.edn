@@ -9,6 +9,34 @@
   :elder-growth2024 {:value 1.6 :unit :percent-per-year :note "65歳以上人口増減率、全国1位" :source "same"}
   :e-share-2024 {:value 23.8 :unit :percent :note "二次引用のため水準は参考扱い" :source "same"}
   :p2025 {:value 1466.548 :unit :thousand :note "2025年国勢調査確定値" :source "2020年1,467,480から932人減"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :thousand-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :thousand-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :basis [:p2024]}
+     :e0 {:status :derived :sources [:e-share-2024] :formula [:* {:param :p0} [:/ {:evidence :e-share-2024} 100]] :basis [:e-share-2024]}
+     :natural-rate {:status :measured :sources [:natural2024] :secondary? true :basis [:rates]}
+     :social-rate {:status :measured :sources [:social2024] :secondary? true :basis [:rates]}
+     :elder-growth {:status :measured :sources [:elder-growth2024] :secondary? true :basis [:rates]}}
+  :scenarios
+   {:no-inmigration
+    {:social-rate {:status :assumed :basis [:no-inmigration]}}
+    :slower-aging
+    {:elder-growth {:status :assumed :basis [:slower-aging]}}}}
+ :model/status-basis
+ {:p2024 {:in [:model/observed-evidence :p2024 :source]
+    :text "沖縄県統計課 pop202402"}
+  :e-share-2024 {:in [:model/observed-evidence :e-share-2024 :note]
+    :text "二次引用のため水準は参考扱い"}
+  :rates {:in [:model/interpretation]
+    :text "自然・社会増減率と高齢者増加率は2024年実測"}
+  :no-inmigration {:in [:scenarios :no-inmigration :label]
+    :text "感度"}
+  :slower-aging {:in [:scenarios :slower-aging :label]
+    :text "感度"}}
  :common
  {:p0 1469.6 :e0 349.8 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

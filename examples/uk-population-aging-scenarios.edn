@@ -10,6 +10,40 @@
   :net-migration10y {:value 2.2 :unit :million :note "平均220千/年(新推計)" :source "same"}
   :p2034 {:value 71.0 :unit :million :note "2034年半ば" :source "same"}
   :e-share-2024 {:value 18.9 :unit :percent :note "ONS最新。二次" :source "ONS公表(概数)"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :basis [:p0]}
+     :e0 {:status :derived :sources [:e-share-2024] :formula [:* {:param :p0} [:/ {:evidence :e-share-2024} 100]] :basis [:e-share-2024]}
+     :birth-rate {:status :derived :sources [:births10y] :formula [:/ [:/ {:evidence :births10y} 10] {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths10y] :formula [:/ [:/ {:evidence :deaths10y} 10] {:param :p0}] :basis [:births-deaths]}
+     :net-migration {:status :derived :sources [:net-migration10y] :formula [:/ {:evidence :net-migration10y} 10] :basis [:births-deaths]}
+     :aging-coef {:status :assumed :basis [:aging-coef]}
+     :elder-death-multiple {:status :assumed :basis [:coefficients]}}
+  :scenarios
+   {:low-migration
+    {:net-migration {:status :assumed :basis [:low-migration]}}
+    :faster-aging
+    {:aging-coef {:status :assumed :basis [:faster-aging]}}}}
+ :model/status-basis
+ {:p0 {:in [:file "examples/uk-population-aging.md"]
+    :text "2024年半ば: 総人口 69.3M"}
+  :e-share-2024 {:in [:model/observed-evidence :e-share-2024 :note]
+    :text "ONS最新。二次"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生・死亡・純移民はONS 2024基盤の10年見通し"}
+  :aging-coef {:in [:model/interpretation]
+    :text "高齢化係数は仮定"}
+  :coefficients {:in [:file "examples/uk-population-aging.md"]
+    :text "高齢化係数と高齢死亡倍率は感度仮定"}
+  :low-migration {:in [:scenarios :low-migration :label]
+    :text "感度"}
+  :faster-aging {:in [:scenarios :faster-aging :label]
+    :text "感度"}}
  :common
  {:p0 69.3 :e0 13.10 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

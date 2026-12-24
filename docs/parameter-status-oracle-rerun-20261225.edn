@@ -1,0 +1,21 @@
+;; One-off local rerun of every documented oracle after the status keys were added (AWAI-3366).
+{:run/at "2026-12-24T21:45:33Z"
+ :run/host "macOS arm64, local, not CI"
+ :oracles
+ {:command "bb oracle/<name>_oracle_run.cljc > <copy>; cmp <copy> examples/generated/<name>-results.edn"
+  :runtime "babashka v1.12.218"
+  :files 27 :byte-identical 27}
+ :oracle-mirrors
+ {:what "constants in each oracle file compared with its scenarios EDN (:common and :scenarios)"
+  :files 27 :different-values 0
+  :note "corruption_oracle_run.cljc uses the shorter names b1 b2 a1 a2 for the same values"}
+ :network-effect-generator
+ {:command "kbb --backend sci --classpath src:examples:<pinned classpath> -m generate-kotoba-network-effect"
+  :kotoba "d42d092203eac885f4fccce8ce4b0fb97e49b400"
+  :org-babashka-nbb "1675e6aab65d5a99e37840cc5012bc2eca6f4a07"
+  :results-edn :byte-identical
+  :xmile :byte-identical
+  :manifest "only :generated/source-sha256 changed, because the scenarios file has new keys"}
+ :scenario-files
+ {:what "each scenarios EDN without :model/stocks, :model/parameter-status and :model/status-basis compared with main"
+  :files 28 :different 0}}

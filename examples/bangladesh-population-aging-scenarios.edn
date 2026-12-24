@@ -31,6 +31,44 @@
  {:unit "thousand persons (as printed, Table-5.1)"
   :0-4 {:male 7639 :female 7423} :5-9 {:male 9323 :female 8851} :10-14 {:male 8615 :female 8032} :15-19 {:male 6510 :female 6352} :20-24 {:male 5777 :female 7522} :25-29 {:male 6225 :female 7254} :30-34 {:male 5079 :female 5421} :35-39 {:male 4697 :female 4859} :40-44 {:male 4281 :female 3981} :45-49 {:male 3363 :female 3017} :50-54 {:male 2953 :female 2600} :55-59 {:male 1923 :female 1577} :60-64 {:male 2081 :female 1853} :65-69 {:male 1150 :female 964} :70+ {:male 2493 :female 2227}
   :male-total 72109 :female-total 71933}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2022-census] :basis [:census]}
+     :e0 {:status :measured :sources [:e2022] :basis [:census]}
+     :birth-rate {:status :measured :sources [:cbr2022] :basis [:svrs]}
+     :death-rate {:status :measured :sources [:cdr2022] :basis [:svrs]}
+     :net-migration {:status :derived :sources [[:unmeasured :net-migration-absolute]] :basis [:net-migration]}
+     :aging-coef {:status :derived :basis [:aging-coef]}
+     :elder-death-multiple {:status :assumed :sources [[:unmeasured :elder-death-multiple]] :basis [:elder-death-multiple]}}
+  :scenarios
+   {:no-migration
+    {:net-migration {:status :assumed :basis [:no-migration]}}
+    :lower-fertility
+    {:birth-rate {:status :assumed :basis [:lower-fertility]}}
+    :faster-aging
+    {:aging-coef {:status :assumed :basis [:faster-aging]}}}}
+ :model/status-basis
+ {:census {:in [:model/interpretation]
+    :text "起点は Population and Housing Census 2022 の列挙人口"}
+  :svrs {:in [:model/interpretation]
+    :text "Bangladesh Sample Vital Statistics 2022 (SVRS) の全国率"}
+  :net-migration {:in [:model/observed-evidence :unmeasured :net-migration-absolute :note]
+    :text "率差 × P0 の導出値で、直接公表された実測ではない"}
+  :aging-coef {:in [:model/interpretation]
+    :text "2011→2022 の両国勢調査の変化から中点法で導出した実測"}
+  :elder-death-multiple {:in [:model/interpretation]
+    :text "感度仮定で実測ではない"}
+  :no-migration {:in [:scenarios :no-migration :label]
+    :text "感度"}
+  :lower-fertility {:in [:scenarios :lower-fertility :label]
+    :text "感度"}
+  :faster-aging {:in [:scenarios :faster-aging :label]
+    :text "感度"}}
  :common
  {:p0 165.158616 :e0 9.707301 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

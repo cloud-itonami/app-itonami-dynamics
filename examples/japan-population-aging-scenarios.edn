@@ -9,6 +9,40 @@
   :deaths2024 {:value 1.605378 :unit :million :source "same"}
   :net-migration {:value 0.37 :unit :million-per-year :note "総増減-0.55Mと自然増減-0.92Mの残差" :source "derived from the above"}
   :e2025 {:value 36.26 :unit :million :note "2025年9月敬老の日推計、概数" :source "総務省統計局"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :basis [:p2024]}
+     :e0 {:status :measured :sources [:e2024] :basis [:e2024]}
+     :birth-rate {:status :derived :sources [:births2024] :formula [:/ {:evidence :births2024} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths2024] :formula [:/ {:evidence :deaths2024} {:param :p0}] :basis [:births-deaths]}
+     :net-migration {:status :derived :sources [:net-migration] :basis [:net-migration-residual]}
+     :aging-coef {:status :assumed :basis [:coefficients]}
+     :elder-death-multiple {:status :assumed :basis [:coefficients]}}
+  :scenarios
+   {:no-migration
+    {:net-migration {:status :assumed :basis [:no-migration]}}
+    :lower-fertility
+    {:birth-rate {:status :assumed :basis [:lower-fertility]}}}}
+ :model/status-basis
+ {:p2024 {:in [:model/observed-evidence :p2024 :source]
+    :text "総務省統計局 人口推計2024年10月報"}
+  :e2024 {:in [:model/observed-evidence :e2024 :note]
+    :text "29.3%、同上"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生・死亡は2024確定数"}
+  :net-migration-residual {:in [:model/interpretation]
+    :text "純移民は残差実測"}
+  :coefficients {:in [:model/interpretation]
+    :text "高齢化係数と高齢死亡倍率は感度仮定"}
+  :no-migration {:in [:scenarios :no-migration :label]
+    :text "感度"}
+  :lower-fertility {:in [:scenarios :lower-fertility :label]
+    :text "感度"}}
  :common
  {:p0 123.802 :e0 36.253 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

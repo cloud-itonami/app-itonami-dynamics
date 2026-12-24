@@ -29,6 +29,44 @@
  :model/raw-census-persons
  {:2023 {:total 240458089 :age-0-14 97533739 :age-15-64 134393166 :age-65plus 8531184}
   :2017 {:total 207684626 :age-0-14 83716496 :age-15-64 116255314 :age-65plus 7712816}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2023-detailed] :basis [:census]}
+     :e0 {:status :measured :sources [:e2023] :basis [:census]}
+     :birth-rate {:status :measured :sources [:cbr2020-pds] :basis [:pds]}
+     :death-rate {:status :measured :sources [:cdr2020-pds] :basis [:pds]}
+     :net-migration {:status :derived :sources [:net-migration-wpp-2023] :basis [:net-migration]}
+     :aging-coef {:status :derived :basis [:aging-coef]}
+     :elder-death-multiple {:status :assumed :basis [:elder-death-multiple]}}
+  :scenarios
+   {:no-migration
+    {:net-migration {:status :assumed :sources [:net-migration-2023-unmeasured] :basis [:no-migration]}}
+    :lower-fertility
+    {:birth-rate {:status :assumed :basis [:lower-fertility]}}
+    :faster-aging
+    {:aging-coef {:status :assumed :basis [:faster-aging]}}}}
+ :model/status-basis
+ {:census {:in [:model/interpretation]
+    :text "PBS 第6回国勢調査2017 Table 5 と第7回国勢調査2023 Table 5"}
+  :pds {:in [:model/interpretation]
+    :text "出生・死亡率はPBSの域内人口動態調査 PDS-2020"}
+  :net-migration {:in [:model/observed-evidence :net-migration-wpp-2023 :note]
+    :text "derived・別系列 (WPP推計、PBS実測ではない)"}
+  :aging-coef {:in [:scenarios :baseline-2023-rates :label]
+    :text "高齢化係数は2017-2023中点法"}
+  :elder-death-multiple {:in [:model/interpretation]
+    :text "感度仮定で実測ではない"}
+  :no-migration {:in [:scenarios :no-migration :label]
+    :text "0.0は仮定"}
+  :lower-fertility {:in [:scenarios :lower-fertility :label]
+    :text "感度"}
+  :faster-aging {:in [:scenarios :faster-aging :label]
+    :text "感度"}}
  :common
  {:p0 240.458089 :e0 8.531184 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

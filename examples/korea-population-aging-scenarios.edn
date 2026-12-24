@@ -10,6 +10,40 @@
   :tfr2024 {:value 0.75 :note "世界最低。2025年概算0.8" :source "same"}
   :net-migration {:value 0.09 :unit :million-per-year :note "UN総人口変化との残差、異基準のため参考" :source "derived"}
   :e2025 {:value 10.85 :unit :million :note "2025年末、前年比+5.69%" :source "行政安全部(聯合ニュース引用)"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :basis [:p2024]}
+     :e0 {:status :measured :sources [:e2024] :basis [:e2024]}
+     :birth-rate {:status :derived :sources [:births2024] :formula [:/ {:evidence :births2024} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths2024] :formula [:/ {:evidence :deaths2024} {:param :p0}] :basis [:births-deaths]}
+     :net-migration {:status :derived :sources [:net-migration] :basis [:net-migration-residual]}
+     :aging-coef {:status :assumed :basis [:coefficients]}
+     :elder-death-multiple {:status :assumed :basis [:coefficients]}}
+  :scenarios
+   {:lower-fertility
+    {:birth-rate {:status :assumed :basis [:lower-fertility]}}
+    :faster-aging
+    {:aging-coef {:status :assumed :basis [:faster-aging]}}}}
+ :model/status-basis
+ {:p2024 {:in [:model/observed-evidence :p2024 :source]
+    :text "行政安全部"}
+  :e2024 {:in [:model/observed-evidence :e2024 :note]
+    :text "20.0%"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生・死亡は2024実績"}
+  :net-migration-residual {:in [:model/interpretation]
+    :text "純移民は残差"}
+  :coefficients {:in [:model/interpretation]
+    :text "高齢化係数と高齢死亡倍率は感度仮定"}
+  :lower-fertility {:in [:scenarios :lower-fertility :label]
+    :text "感度"}
+  :faster-aging {:in [:scenarios :faster-aging :label]
+    :text "感度"}}
  :common
  {:p0 51.22 :e0 10.24 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

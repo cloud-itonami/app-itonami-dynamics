@@ -356,9 +356,14 @@ KBB_NO_STDLIB=1 KBB_ENGINE=.kotoba-deps/org-babashka-nbb/cli.js \
 #   --classpath "src:test:${KOTOBA_CP}" test/run_tests.cljc
 
 # EDN, provenance, and regional/Tier B audits:
-bb test/examples_edn_check.cljc
+bb test/examples_edn_check.cljc   # also runs test/parameter_status_check.cljc
 bb test/provenance_check.cljc
 ```
+
+Every parameter in `examples/*-scenarios.edn` carries a status (`:measured`,
+`:derived`, `:assumed` or `:unknown`) and every stock a unit. The rules and the
+text each status rests on are in
+[`docs/parameter-status.md`](docs/parameter-status.md).
 
 ## The scalar decision core in Kotoba
 

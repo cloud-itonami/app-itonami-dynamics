@@ -10,6 +10,38 @@
   :tfr2024 {:value 1.481 :note "観測開始以来最低。入力には使わない" :source "same"}
   :e2024 {:value 4.5 :unit :million :note "約16.5%。二次" :source "derived from 2025 composition"}
   :net-migration2024 {:value 0.3408 :unit :million-per-year :note "12月年" :source "Centre for Population"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :basis [:p2024]}
+     :e0 {:status :derived :sources [:e2024] :basis [:e2024]}
+     :birth-rate {:status :derived :sources [:births2024] :formula [:/ {:evidence :births2024} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths2024] :formula [:/ {:evidence :deaths2024} {:param :p0}] :basis [:births-deaths]}
+     :net-migration {:status :measured :sources [:net-migration2024] :basis [:births-deaths]}
+     :aging-coef {:status :assumed :basis [:coefficients]}
+     :elder-death-multiple {:status :assumed :basis [:coefficients]}}
+  :scenarios
+   {:low-migration
+    {:net-migration {:status :assumed :basis [:low-migration]}}
+    :faster-aging
+    {:aging-coef {:status :assumed :basis [:faster-aging]}}}}
+ :model/status-basis
+ {:p2024 {:in [:model/observed-evidence :p2024 :source]
+    :text "ABS"}
+  :e2024 {:in [:model/observed-evidence :e2024 :source]
+    :text "derived from 2025 composition"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生・死亡・純移民はABS 2024年実績"}
+  :coefficients {:in [:model/interpretation]
+    :text "高齢化係数と高齢死亡倍率は感度仮定"}
+  :low-migration {:in [:scenarios :low-migration :label]
+    :text "感度"}
+  :faster-aging {:in [:scenarios :faster-aging :label]
+    :text "感度"}}
  :common
  {:p0 27.3 :e0 4.5 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

@@ -10,6 +10,45 @@
   :cdr2024 {:value 10.7 :unit :per-thousand :source "Eurostat 2024"}
   :e65-2024 {:value 96.98 :unit :million :note "21.6%" :source "Eurostat Population structure and ageing"}
   :e65-2025 {:value 99.0 :unit :million :note "22%" :source "Eurostat Demography of Europe 2026"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :basis [:p2024]}
+     :e0 {:status :measured :sources [:e65-2024] :basis [:e65-2024]}
+     :aging-coef {:status :assumed :basis [:net-and-aging]}
+     :elder-death-multiple {:status :assumed :basis [:coefficients]}
+     :net-migration {:status :assumed :basis [:net-and-aging]}}
+  :scenarios
+   {:baseline-2024-rates
+    {:birth-rate {:status :measured :sources [:cbr2024] :basis [:births-deaths]}
+     :death-rate {:status :measured :sources [:cdr2024] :basis [:births-deaths]}}
+    :no-migration
+    {:birth-rate {:status :measured :sources [:cbr2024] :basis [:births-deaths]}
+     :death-rate {:status :measured :sources [:cdr2024] :basis [:births-deaths]}
+     :net-migration {:status :assumed :basis [:no-migration]}}
+    :faster-aging
+    {:birth-rate {:status :measured :sources [:cbr2024] :basis [:births-deaths]}
+     :death-rate {:status :measured :sources [:cdr2024] :basis [:births-deaths]}
+     :aging-coef {:status :assumed :basis [:faster-aging]}}}}
+ :model/status-basis
+ {:p2024 {:in [:model/observed-evidence :p2024 :source]
+    :text "Eurostat"}
+  :e65-2024 {:in [:model/observed-evidence :e65-2024 :source]
+    :text "Eurostat"}
+  :net-and-aging {:in [:model/interpretation]
+    :text "純移民と高齢化係数は感度仮定"}
+  :coefficients {:in [:file "examples/europe-aging.md"]
+    :text "純移民・高齢化係数・高齢死亡倍率は感度仮定"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生・死亡はEurostat 2024実測"}
+  :no-migration {:in [:scenarios :no-migration :label]
+    :text "感度"}
+  :faster-aging {:in [:scenarios :faster-aging :label]
+    :text "感度"}}
  :common
  {:p0 449.0 :e0 96.98 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

@@ -10,6 +10,37 @@
   :net-migration {:value 2.73 :unit :million-per-year :note "2024年7月までの1年" :source "Census (censuseasy引用)"}
   :migration-2025 {:value 1.26 :unit :million-per-year :note "2025年7月までの1年、半減" :source "same"}
   :p2025 {:value 341.78 :unit :million :source "Census 2025年推計"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :basis [:p2024]}
+     :e0 {:status :measured :sources [:e2024] :basis [:e2024]}
+     :birth-rate {:status :derived :sources [:births2024] :formula [:/ {:evidence :births2024} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths2024] :formula [:/ {:evidence :deaths2024} {:param :p0}] :basis [:births-deaths]}
+     :net-migration {:status :measured :sources [:net-migration] :secondary? true :basis [:births-deaths]}
+     :elder-growth {:status :measured :sources [:e2024] :basis [:elder-growth :e2024]}}
+  :scenarios
+   {:low-migration
+    {:net-migration {:status :assumed :sources [:migration-2025] :basis [:low-migration]}}
+    :faster-aging
+    {:elder-growth {:status :assumed :basis [:faster-aging]}}}}
+ :model/status-basis
+ {:p2024 {:in [:model/observed-evidence :p2024 :source]
+    :text "Census Vintage 2024"}
+  :e2024 {:in [:model/observed-evidence :e2024 :note]
+    :text "18.0%、前年比+3.1%"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生・死亡・純移民は2024実測"}
+  :elder-growth {:in [:model/interpretation]
+    :text "高齢者増加率はCensus実測"}
+  :low-migration {:in [:scenarios :low-migration :label]
+    :text "感度"}
+  :faster-aging {:in [:scenarios :faster-aging :label]
+    :text "感度"}}
  :common
  {:p0 340.1 :e0 61.2 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]

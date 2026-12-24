@@ -11,6 +11,40 @@
   :cbr2024 {:value 7.4 :unit :per-thousand :source "same MOH table"}
   :cdr2024 {:value 6.0 :unit :per-thousand :source "same MOH table"}
   :net-migration {:value 18.0 :unit :thousand-per-year :note "在住人口増分との残差" :source "derived"}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "在住人口" :initial :p0 :unit :thousand-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :thousand-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2024] :basis [:p2024]}
+     :e0 {:status :assumed :sources [:e2024] :basis [:e2024]}
+     :birth-rate {:status :derived :sources [:resident-births2024] :formula [:/ {:evidence :resident-births2024} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :measured :sources [:cdr2024] :basis [:births-deaths]}
+     :net-migration {:status :derived :sources [:net-migration] :basis [:net-migration-residual]}
+     :aging-coef {:status :assumed :basis [:coefficients]}
+     :elder-death-multiple {:status :assumed :basis [:coefficients]}}
+  :scenarios
+   {:lower-fertility
+    {:birth-rate {:status :assumed :basis [:lower-fertility]}}
+    :faster-aging
+    {:aging-coef {:status :assumed :basis [:faster-aging]}}}}
+ :model/status-basis
+ {:p2024 {:in [:model/observed-evidence :p2024 :source]
+    :text "MOH/SingStat"}
+  :e2024 {:in [:model/observed-evidence :e2024 :note]
+    :text "母集団の定義は表記上曖昧のため仮定扱い"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生・死亡率は2024実測"}
+  :net-migration-residual {:in [:model/interpretation]
+    :text "純移民は残差"}
+  :coefficients {:in [:file "examples/singapore-population-aging.md"]
+    :text "高齢化係数と高齢死亡倍率は感度仮定"}
+  :lower-fertility {:in [:scenarios :lower-fertility :label]
+    :text "感度"}
+  :faster-aging {:in [:scenarios :faster-aging :label]
+    :text "感度"}}
  :common
  {:p0 4180.9 :e0 752.6 :dt 0.05 :sim-years 10
   :checkpoints-years [0 1 5 10]
