@@ -1,0 +1,82 @@
+{:model/id :egypt-population-aging
+ :model/as-of "2026-12-25"
+ :model/classification :scenario-not-forecast
+ :model/interpretation "総人口Pと65歳以上Eの2ストック。シナリオであって予測ではない。起点はエジプト中央動員統計局 (CAPMAS) の推計人口 (2025-07-01、国内に住む人)。年齢の内訳は CAPMAS が2017年国勢調査と2022-2072年の将来推計から作ったもので、数えた値ではない。出生率と死亡率は2025年の登録数を起点の人口で割った値。純移民は CAPMAS に数がないため、国連の推計 (UN WPP 2024) の2025年の値を使い、これは見通しで実測ではない。高齢化係数は CAPMAS の2022年と2025年の推計の差から中点法で導出した。出生が減っている傾向を先へ延ばす計算はしない。"
+ :model/observed-evidence
+ {:p2025 {:value 107.868296 :unit :million :note "CAPMAS の推計。2025-07-01、国内に住む人 107,868,296人" :source "CAPMAS Annual Bulletin of Births and Deaths Statistics 2025, Table 3"}
+  :e2025 {:value 6.356423 :unit :million :note "CAPMAS の推計。65-69、70-74、75歳以上の和。年齢の内訳は2017年国勢調査と2022-2072年の将来推計による (表の注)" :source "CAPMAS Annual Bulletin of Births and Deaths Statistics 2025, Table 3"}
+  :p2022 {:value 103.605042 :unit :million :note "CAPMAS の推計。2022-07-01" :source "CAPMAS Annual Bulletin of Births and Deaths Statistics 2022, Table 3"}
+  :e2022 {:value 5.428939 :unit :million :note "CAPMAS の推計。元の表は小数つきの値で、階級ごとに1人単位へ丸めた" :source "CAPMAS Annual Bulletin of Births and Deaths Statistics 2022, Table 3"}
+  :births-2025 {:value 1.952128 :unit :million :note "2025年の登録出生 1,952,128。国外に住むエジプト人の出生は入らない (表の注)" :source "CAPMAS Annual Bulletin of Births and Deaths Statistics 2025, Table 4"}
+  :deaths-2025 {:value 0.609912 :unit :million :note "2025年の登録死亡 609,912。国外に住むエジプト人の死亡は入らない (表の注)" :source "CAPMAS Annual Bulletin of Births and Deaths Statistics 2025, Table 4"}
+  :deaths-65plus-2025 {:value 0.330994 :unit :million :note "2025年の登録死亡のうち65歳以上。表の男女・配偶関係別の数を足した。15歳未満 56,990 を加えた全体は 609,912 で、表4と一致" :source "CAPMAS Annual Bulletin of Births and Deaths Statistics 2025, Table 17"}
+  :registered-births-by-year {:value {2006 1853746 2007 1949569 2008 2050704 2009 2217409 2010 2261409 2011 2442094 2012 2629769 2013 2621902 2014 2720495 2015 2685276 2016 2600173 2017 2557440 2018 2382362 2019 2304832 2020 2235326 2021 2184581 2022 2192947 2023 2044880 2024 1968396 2025 1952128} :unit :persons :note "年ごとの登録出生" :source "CAPMAS Annual Bulletin of Births and Deaths Statistics 2025, Table 4"}
+  :registered-deaths-by-year {:value {2006 451863 2007 450596 2008 461934 2009 476592 2010 483385 2011 493086 2012 529512 2013 511183 2014 531864 2015 573879 2016 556148 2017 547208 2018 560308 2019 570580 2020 664763 2021 741924 2022 601535 2023 583203 2024 611421 2025 609912} :unit :persons :note "年ごとの登録死亡" :source "CAPMAS Annual Bulletin of Births and Deaths Statistics 2025, Table 4"}
+  :p2017-census {:value 94.799 :unit :million :note "2017年国勢調査の総人口。表は千人単位の 94,799" :source "CAPMAS Egypt in Figures 2018, p. 12"}
+  :p2006-census {:value 72.798 :unit :million :note "2006年国勢調査の総人口。表は千人単位の 72,798" :source "CAPMAS Egypt in Figures 2018, p. 12"}
+  :p-2025-01-01 {:value 107.27126 :unit :million :note "CAPMAS の推計人口 2025-01-01" :source "CAPMAS Population Estimates, 1/1/2025"}
+  :p-2026-01-01 {:value 108.613296 :unit :million :note "CAPMAS の推計人口 2026-01-01。2025年の増加 1,342,036人は、登録出生−登録死亡 1,342,216人とほぼ同じで、移民は入っていない" :source "CAPMAS Population Estimates, 1/1/2026"}
+  :net-migration-2025 {:value -0.057305 :unit :million-per-year :note "国連の推計 -57,305人。WPP 2024 の中位の見通しで、実測ではない。同じ系列の2023年は +305,006人、2024年は +123,884人" :source "UN WPP 2024 Medium, NetMigrations, Egypt 2025"}
+  :unmeasured
+  {:capmas-net-migration {:value :unmeasured :note "CAPMAS の純移民。2022-2072年の将来推計の本文 (4-2節) は、移民の数を得にくいため変化をゼロとみなすと書いている"}
+   :e2017-census {:value :unmeasured :note "2017年国勢調査の65歳以上の人数。Egypt in Figures 2018 の割合の表は 70-74歳が 2.74% で、全階級を足すと 101.17% になり、そのままでは使えない"}
+   :elder-net-migration {:value :unmeasured :note "65歳以上だけの純移民。モデルは E に移民を入れない"}}}
+ :model/source-pins
+ [{:name "CAPMAS Annual Bulletin of Births and Deaths Statistics 2025 (xlsx)" :url "https://www.capmas.gov.eg:8080/Publication/Data/54d38524-5c20-4a8b-bd85-42aa03733a0e.xlsx" :version "Nov.-2026" :fetched "2026-12-24T22:55:41Z" :sha256 "a8590fe71bb0e3e39c0a80f07d18db0dd1a11dc58fd0e57ce28e9c8a53c4792d" :bytes 1377172 :used-for "Table 3 (年齢別の推計人口)、Table 4 (2006-2025年の出生と死亡)、Table 5 (率)、Table 17 (年齢別の死亡)"}
+  {:name "CAPMAS Annual Bulletin of Births and Deaths Statistics 2022 (xlsx)" :url "https://www.capmas.gov.eg:8080/Publication/Data/bbb06488-1fdf-4028-8b45-46219de96189.xlsx" :version "2022年分" :fetched "2026-12-24T22:58:09Z" :sha256 "d43db417cbdff3b1b0cbfe23d161f322bac27760e9682437408c8f5bf33bde92" :bytes 778597 :used-for "Table 3 (2022-07-01 の年齢別の推計人口)"}
+  {:name "CAPMAS Population Estimates 2026-01-01 (pdf)" :url "https://www.capmas.gov.eg:8080/Publication/Pdf/70325669-6bcf-4bd1-b5ac-ec8b67d751d2.pdf" :version "2026" :fetched "2026-12-24T22:55:56Z" :sha256 "439baa6d358584fdd4e665d9bff7e589c422b6a8ef36791a2aea76f8240d040d" :bytes 4672256 :used-for "2026-01-01 の推計人口と、年齢の内訳が2017年国勢調査と自然増によるという注"}
+  {:name "CAPMAS Population Estimates 2025-01-01 (pdf)" :url "https://www.capmas.gov.eg:8080/Publication/Pdf/60e4a781-0e6a-4577-a1a5-4d76b2039cbb.pdf" :version "2025" :fetched "2026-12-24T23:00:19Z" :sha256 "ba30d66e260e4ecc91280efeb2c84fda2afb0029589239b1ee4d8892fa854fde" :bytes 4323100 :used-for "2025-01-01 の推計人口"}
+  {:name "CAPMAS Future Population Projections 2022-2072 (pdf)" :url "https://www.capmas.gov.eg:8080/Publication/Pdf/2a0a196d-f2a4-48f8-8b12-6d739eee08e3.pdf" :version "2022年分" :fetched "2026-12-24T23:02:21Z" :sha256 "457b092d032ed1e88c5a83dbdc46d8f123e1e5269bd2e957ad0a86cd6e9fe1ab" :bytes 9280690 :used-for "移民を計算に入れないという記述 (4-2節)"}
+  {:name "CAPMAS Egypt in Figures 2018 (pdf)" :url "https://www.capmas.gov.eg:8080/Publication/Pdf/94ce008c-9a6e-4393-b6ce-ae789edb58be.pdf" :version "2018" :fetched "2026-12-24T23:01:13Z" :sha256 "aecf49bb0dfc603fabe347bfbad160c093380978fa985bf432ed57f958e0c90f" :bytes 6594795 :used-for "2006年と2017年の国勢調査の総人口"}
+  {:name "UN World Population Prospects 2024, Demographic Indicators, Medium" :url "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Demographic_Indicators_Medium.csv.gz" :version "WPP 2024" :fetched "2026-12-24T22:59:34Z" :sha256 "286ac36bb1415e2e1ade03acfef0a29f0e4c087e2f78e38c48f50c5df89082bc" :bytes 16557272 :used-for "純移民 (Egypt、LocID 818)"}]
+ :model/raw-persons
+ {:2025 {:total 107868296 :0-4 10235840 :5-9 11633641 :10-14 11791404 :15-19 9850701 :20-24 9020328 :25-29 8635657 :30-34 7971037 :35-39 7535240 :40-44 6896589 :45-49 5806432 :50-54 4681471 :55-59 4031876 :60-64 3421657 :65-69 2714013 :70-74 1913440 :75+ 1728970}
+  :2022 {:total 103605042 :0-4 10477540 :5-9 12745184 :10-14 10599468 :15-19 9260109 :20-24 8906209 :25-29 8266615 :30-34 7769734 :35-39 7259044 :40-44 6368481 :45-49 5158000 :50-54 4358537 :55-59 3826556 :60-64 3180627 :65-69 2475883 :70-74 1590058 :75+ 1362998}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :derived :sources [:p2025] :basis [:base]}
+     :e0 {:status :derived :sources [:e2025] :basis [:base]}
+     :birth-rate {:status :derived :sources [:births-2025] :formula [:/ {:evidence :births-2025} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths-2025] :formula [:/ {:evidence :deaths-2025} {:param :p0}] :basis [:births-deaths]}
+     :net-migration {:status :derived :sources [:net-migration-2025] :basis [:net-migration]}
+     :aging-coef {:status :derived :basis [:aging-coef]}
+     :elder-death-multiple {:status :assumed :basis [:elder-death-multiple]}}
+  :scenarios
+   {:no-migration
+    {:net-migration {:status :assumed :basis [:no-migration]}}
+    :lower-fertility
+    {:birth-rate {:status :assumed :basis [:lower-fertility]}}}}
+ :model/status-basis
+ {:base {:in [:model/interpretation]
+    :text "起点はエジプト中央動員統計局 (CAPMAS) の推計人口"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生率と死亡率は2025年の登録数を起点の人口で割った値"}
+  :net-migration {:in [:model/interpretation]
+    :text "国連の推計 (UN WPP 2024) の2025年の値を使い、これは見通しで実測ではない"}
+  :aging-coef {:in [:model/interpretation]
+    :text "高齢化係数は CAPMAS の2022年と2025年の推計の差から中点法で導出した"}
+  :elder-death-multiple {:in [:file "examples/egypt-population-aging.md"]
+    :text "高齢死亡倍率 3.0 は Tier A/B 共通の仮定"}
+  :no-migration {:in [:scenarios :no-migration :label]
+    :text "感度"}
+  :lower-fertility {:in [:scenarios :lower-fertility :label]
+    :text "感度"}}
+ :common
+ {:p0 107.868296 :e0 6.356423 :dt 0.05 :sim-years 10
+  :checkpoints-years [0 1 5 10]
+  :birth-rate 0.01809733 :death-rate 0.00565423 :net-migration -0.057305
+  :aging-coef 0.00409756 :elder-death-multiple 3.0}
+ :scenarios
+ {:baseline-2025-rates
+  {:label "2025年の率を固定 (出生18.10‰・死亡5.65‰・純移民 -0.057M/年)"}
+  :no-migration
+  {:label "純移民ゼロ (感度。ほかは基準と同じ)"
+   :net-migration 0.0}
+  :lower-fertility
+  {:label "出生率1割減 (感度。ほかは基準と同じ)"
+   :birth-rate 0.0162876}}}

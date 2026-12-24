@@ -1,7 +1,7 @@
 # パラメータの状態と stock の単位 (AWAI-3366)
 
 このファイルは `bb test/parameter_status_check.cljc --table` の出力。手で編集しない。
-`examples/*-scenarios.edn` 28 件のすべてのパラメータについて、状態と、その根拠にした文を並べる。
+`examples/*-scenarios.edn` 29 件のすべてのパラメータについて、状態と、その根拠にした文を並べる。
 
 ## 形式
 
@@ -32,10 +32,10 @@
 | 状態 | 件数 |
 |---|---|
 | measured | 73 |
-| derived | 69 |
-| assumed | 190 |
+| derived | 75 |
+| assumed | 193 |
 | unknown | 12 |
-| 計 | 344 |
+| 計 | 353 |
 
 ## stock の単位
 
@@ -53,6 +53,8 @@
 | china-population-aging | E | 65歳以上人口 | million-persons | 初期値 `:e0` の出典 `:e65-2024` の単位 million |
 | corruption-discretion-accountability | C | 汚職 | share-0-to-1 | 「汚職取引の占有率 (0..1)」 |
 | corruption-discretion-accountability | H | 隠蔽 | share-0-to-1 | 「隠蔽能力 (資金・結束・ノウハウ、0..1)」 |
+| egypt-population-aging | P | 総人口 | million-persons | 初期値 `:p0` の出典 `:p2025` の単位 million |
+| egypt-population-aging | E | 65歳以上人口 | million-persons | 初期値 `:e0` の出典 `:e2025` の単位 million |
 | europe-aging | P | 総人口 | million-persons | 初期値 `:p0` の出典 `:p2024` の単位 million |
 | europe-aging | E | 65歳以上人口 | million-persons | 初期値 `:e0` の出典 `:e65-2024` の単位 million |
 | france-population-aging | P | 総人口 | million-persons | 初期値 `:p0` の出典 なし。ファイル内の人口の単位 million |
@@ -214,6 +216,20 @@
 | democratic-full | monopoly | 0.25 | assumed | なし | 「以下はすべて明示した感度仮定」 `:model/observed-evidence :coefficients :source` |
 | democratic-full | norm | 0.15 | assumed | なし | 「以下はすべて明示した感度仮定」 `:model/observed-evidence :coefficients :source` |
 | democratic-full | shield | 0.25 | assumed | なし | 「以下はすべて明示した感度仮定」 `:model/observed-evidence :coefficients :source` |
+
+### egypt-population-aging
+
+| 範囲 | パラメータ | 値 | 状態 | 照合 | 根拠 |
+|---|---|---|---|---|---|
+| common | aging-coef | 0.00409756 | derived | なし | 「高齢化係数は CAPMAS の2022年と2025年の推計の差から中点法で導出した」 `:model/interpretation` |
+| common | birth-rate | 0.01809733 | derived | 式 | 「出生率と死亡率は2025年の登録数を起点の人口で割った値」 `:model/interpretation` |
+| common | death-rate | 0.00565423 | derived | 式 | 「出生率と死亡率は2025年の登録数を起点の人口で割った値」 `:model/interpretation` |
+| common | e0 | 6.356423 | derived | 一致 | 「起点はエジプト中央動員統計局 (CAPMAS) の推計人口」 `:model/interpretation` |
+| common | elder-death-multiple | 3.0 | assumed | なし | 「高齢死亡倍率 3.0 は Tier A/B 共通の仮定」 `examples/egypt-population-aging.md` |
+| common | net-migration | -0.057305 | derived | 一致 | 「国連の推計 (UN WPP 2024) の2025年の値を使い、これは見通しで実測ではない」 `:model/interpretation` |
+| common | p0 | 107.868296 | derived | 一致 | 「起点はエジプト中央動員統計局 (CAPMAS) の推計人口」 `:model/interpretation` |
+| no-migration | net-migration | 0.0 | assumed | なし | 「感度」 `:scenarios :no-migration :label` |
+| lower-fertility | birth-rate | 0.0162876 | assumed | なし | 「感度」 `:scenarios :lower-fertility :label` |
 
 ### europe-aging
 
