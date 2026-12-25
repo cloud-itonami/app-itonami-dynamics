@@ -1,0 +1,15 @@
+#:model{:id :mexico-population-aging,
+        :as-of "2026-12-25",
+        :classification :scenario-not-forecast,
+        :interpretation
+        "2-stock Euler integration (dt 0.05yr x 10yr), dependency-free one-time oracle. A scenario, not a forecast. Base is the INEGI Censo 2020 (2020-03-15): 126,014,024 persons, 10,321,914 aged 65+ (8.19%; 273,386 persons have no stated age). Birth and death rates are INEGI 2019 registrations over the census population; 2020 and 2021 are not used because of the pandemic. Net migration is the CONAPO demographic reconciliation for 2019 (-169,627 a year), an estimate and not a count of crossings. The aging coefficient is derived from the 2010->2020 census change (midpoint method, elder death multiple 3.0 assumed, same as Tier A/B). Not linked to the United States model.",
+        :oracle {:script "oracle/mexico_population_oracle_run.cljc (one-time oracle, not CI/gate)",
+                 :runtime "basilisp 0.5.1 and babashka 1.12.218, byte-identical, macOS arm64",
+                 :source-edn "examples/mexico-population-aging-scenarios.edn (mirror checked by grep before run)"},
+        :checkpoints-years [0 1 5 10],
+        :scenarios
+        {
+         :baseline-2019-rates {:checkpoints {0 [126.014 10.322] 1 [127.195 10.661] 5 [132.046 11.995] 10 [138.408 13.625] }}
+         :no-migration {:checkpoints {0 [126.014 10.322] 1 [127.365 10.661] 5 [132.917 12.005] 10 [140.198 13.662] }}
+         :lower-fertility {:checkpoints {0 [126.014 10.322] 1 [126.984 10.66] 5 [130.951 11.984] 10 [136.116 13.578] }}
+         }}

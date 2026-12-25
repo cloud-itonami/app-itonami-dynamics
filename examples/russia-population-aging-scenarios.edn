@@ -1,0 +1,79 @@
+{:model/id :russia-population-aging
+ :model/as-of "2026-12-25"
+ :model/classification :scenario-not-forecast
+ :model/interpretation "総人口Pと65歳以上Eの2ストック。シナリオであって予測ではない。数はすべて国連の推計 (UN WPP 2024) で、実測ではない。ロシア連邦統計局 (Rosstat) のサイトは2026-12-25に読めなかった。領域は WPP の定義に従い、クリミアはウクライナに数えられていて、この人口には入らない。起点は国連の推計による2023年7月1日の人口。出生率と死亡率は国連の推計による2023年の件数を起点の人口で割った値。純移民は国連の推計の2023年の値。高齢化係数は国連の推計の2013年と2023年の差から中点法で導出した。2024年以降は WPP でも見通しなので使わない。"
+ :model/observed-evidence
+ {:p2023 {:value 145.4405 :unit :million :note "国連の推計。2023-07-01、145,440,500人。Rosstat の実測ではない" :source "UN WPP 2024 Medium, Estimates (TPopulation1July)"}
+  :e2023 {:value 24.149875 :unit :million :note "国連の推計。65-69歳から100歳以上までの8階級の和" :source "UN WPP 2024 Medium, Estimates (PopulationByAge5GroupSex)"}
+  :p2013 {:value 144.604098 :unit :million :note "国連の推計。2013-07-01" :source "UN WPP 2024 Medium, Estimates"}
+  :e2013 {:value 18.63048 :unit :million :note "国連の推計。65歳以上の8階級の和" :source "UN WPP 2024 Medium, Estimates"}
+  :births-2023 {:value 1.297207 :unit :million :note "国連の推計" :source "UN WPP 2024 Medium, Estimates (Births)"}
+  :deaths-2023 {:value 1.794857 :unit :million :note "国連の推計。WPP の方法論報告は、2022-2023年の戦死者の推計を死亡に入れたと書いている" :source "UN WPP 2024 Medium, Estimates (Deaths)"}
+  :net-migration-2023 {:value 0.027807 :unit :million-per-year :note "国連の推計 +27,807人。2022年は +765,629人で、年による差が大きい" :source "UN WPP 2024 Medium, Estimates (NetMigrations)"}
+  :net-migration-by-year {:value {2013 289872 2014 264698 2015 384756 2016 447645 2017 396619 2018 339972 2019 336494 2020 334094 2021 314112 2022 765629 2023 27807} :unit :persons-per-year :note "国連の推計。年ごと" :source "UN WPP 2024 Medium, Estimates (NetMigrations)"}
+  :territory {:value "UN WPP 2024: Russian Federation (LocID 643)。Ukraine (LocID 804) に注15 「Including Crimea.」が付く" :unit :text :note "WPP の場所の一覧で、クリミアはウクライナに数えられている。ロシアの行に注はない。ほかの占領地については一覧に注がない" :source "UN WPP 2024 WPP2024_F01_LOCATIONS.xlsx, sheets Location and NOTES"}
+  :rosstat-publication-changes {:value "月次の出生・死亡・移動・総人口は2025年7月初めに出た月次報告から載っていない。地域別の出生・死亡はそれより前、2025年のうちに止まった" :unit :text :note "二次資料 (報道)。Rosstat の発表では確かめられなかった" :source "The Moscow Times 2025-07-07"}
+  :unmeasured
+  {:rosstat-2021-census {:value :unmeasured :note "Rosstat の2021年国勢調査の人口と年齢。rosstat.gov.ru は証明書を検証できず (self signed certificate in certificate chain)、eng.rosstat.gov.ru は接続が時間切れ"}
+   :rosstat-births-deaths {:value :unmeasured :note "Rosstat の出生・死亡の年次と月次の表。上と同じ理由で読めなかった。fedstat.ru は HTTP 403、showdata.gks.ru と www.gks.ru は時間切れ"}
+   :rosstat-migration {:value :unmeasured :note "Rosstat の移動の表。同じ理由で読めなかった"}
+   :elder-deaths {:value :unmeasured :note "65歳以上の死亡数。読んだ資料では取っていない"}
+   :elder-net-migration {:value :unmeasured :note "65歳以上だけの純移民。モデルは E に移民を入れない"}}}
+ :model/source-pins
+ [{:name "UN World Population Prospects 2024, Demographic Indicators, Medium" :url "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Demographic_Indicators_Medium.csv.gz" :version "WPP 2024" :fetched "2026-12-24T22:59:34Z" :sha256 "286ac36bb1415e2e1ade03acfef0a29f0e4c087e2f78e38c48f50c5df89082bc" :bytes 16557272 :used-for "総人口、出生、死亡、純移民 (Russian Federation、LocID 643)"}
+  {:name "UN World Population Prospects 2024, Population by 5-year age group and sex, Medium" :url "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_PopulationByAge5GroupSex_Medium.csv.gz" :version "WPP 2024" :fetched "2026-12-24T22:59:40Z" :sha256 "a04d7d1486a5eb2832cc812d599448f0a71e8ac9e1e7e6fa4066673d6a2487cd" :bytes 29948947 :used-for "2013年と2023年の5歳階級"}
+  {:name "UN World Population Prospects 2024, WPP2024_F01_LOCATIONS.xlsx" :url "https://population.un.org/wpp/assets/Excel%20Files/4_Metadata/WPP2024_F01_LOCATIONS.xlsx" :version "WPP 2024" :fetched "2026-12-24T23:04:11Z" :sha256 "785cc94bf64e4e924179daf6af703164ebcf7d32b27560ebde226b8d1f0f4967" :bytes 704784 :used-for "領域の定義 (クリミアはウクライナの注15)"}
+  {:name "UN World Population Prospects 2024, Data Sources, p. 205" :url "https://population.un.org/wpp/assets/Files/WPP2024_Data_Sources.pdf" :version "WPP 2024" :fetched "2026-12-24T23:04:13Z" :sha256 "a5ca8731476ec8b592fa99c86701d52deafdd9ebc8e476da82f7ba00ffff91ab" :bytes 1761020 :used-for "国連の推計のもと (2021年までの国勢調査、2023年までの公式推計など)"}
+  {:name "UN World Population Prospects 2024, Methodology Report, p. 29 of the file" :url "https://population.un.org/wpp/assets/Files/WPP2024_Methodology-Report_Final.pdf" :version "WPP 2024" :fetched "2026-12-24T23:04:15Z" :sha256 "0c98d8131e61227596fabf21328024a3c6ba05c27dcbbdbf507e5f7edd8a35c9" :bytes 2903334 :used-for "2022-2023年の戦死者の推計を死亡に入れたこと"}
+  {:name "The Moscow Times, Rosstat Stops Publishing Monthly Population Data" :url "https://www.themoscowtimes.com/2025/07/07/rosstat-stops-publishing-monthly-population-data-amid-war-deaths-demographic-crisis-a89696" :version "2025-07-07" :fetched "2026-12-24T23:04:17Z" :sha256 "cd8911bb82aa61b42a087a233d0ca5ed44783b4812daea0443e69ca0b32fb27c" :bytes 29608 :used-for "公開が止まった統計 (二次資料)。ページの広告などで SHA-256 は変わりうる"}]
+ :model/raw-persons
+ {:2023 {:total 145440500 :0-4 7204654 :5-9 9301263 :10-14 8967960 :15-19 7722123 :20-24 7099175 :25-29 7588908 :30-34 10886902 :35-39 12830180 :40-44 11317559 :45-49 10295385 :50-54 9254663 :55-59 8739768 :60-64 10082085 :65-69 8736303 :70-74 6777397 :75-79 3313093 :80-84 2769898 :85-89 1735991 :90-94 641109 :95-99 163566 :100+ 12518}
+  :2013 {:total 144604098 :0-4 8858769 :5-9 7598270 :10-14 6803163 :15-19 7123508 :20-24 10506082 :25-29 12691838 :30-34 11439924 :35-39 10647700 :40-44 9787638 :45-49 9545112 :50-54 11497885 :55-59 10581647 :60-64 8892082 :65-69 4831984 :70-74 5172225 :75-79 4285489 :80-84 2662539 :85-89 1342318 :90-94 279116 :95-99 49642 :100+ 7167}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :derived :sources [:p2023] :basis [:base]}
+     :e0 {:status :derived :sources [:e2023] :basis [:base]}
+     :birth-rate {:status :derived :sources [:births-2023] :formula [:/ {:evidence :births-2023} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths-2023] :formula [:/ {:evidence :deaths-2023} {:param :p0}] :basis [:births-deaths]}
+     :net-migration {:status :derived :sources [:net-migration-2023] :basis [:net-migration]}
+     :aging-coef {:status :derived :basis [:aging-coef]}
+     :elder-death-multiple {:status :assumed :basis [:elder-death-multiple]}}
+  :scenarios
+   {:no-migration
+    {:net-migration {:status :assumed :basis [:no-migration]}}
+    :lower-fertility
+    {:birth-rate {:status :assumed :basis [:lower-fertility]}}}}
+ :model/status-basis
+ {:base {:in [:model/interpretation]
+    :text "起点は国連の推計による2023年7月1日の人口"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生率と死亡率は国連の推計による2023年の件数を起点の人口で割った値"}
+  :net-migration {:in [:model/interpretation]
+    :text "純移民は国連の推計の2023年の値"}
+  :aging-coef {:in [:model/interpretation]
+    :text "高齢化係数は国連の推計の2013年と2023年の差から中点法で導出した"}
+  :elder-death-multiple {:in [:file "examples/russia-population-aging.md"]
+    :text "高齢死亡倍率 3.0 は Tier A/B 共通の仮定"}
+  :no-migration {:in [:scenarios :no-migration :label]
+    :text "感度"}
+  :lower-fertility {:in [:scenarios :lower-fertility :label]
+    :text "感度"}}
+ :common
+ {:p0 145.4405 :e0 24.149875 :dt 0.05 :sim-years 10
+  :checkpoints-years [0 1 5 10]
+  :birth-rate 0.00891916 :death-rate 0.01234083 :net-migration 0.027807
+  :aging-coef 0.01086981 :elder-death-multiple 3.0}
+ :scenarios
+ {:baseline-2023-rates
+  {:label "2023年の率を固定 (国連の推計。出生8.92‰・死亡12.34‰・純移民 +0.028M/年)"}
+  :no-migration
+  {:label "純移民ゼロ (感度。ほかは基準と同じ)"
+   :net-migration 0.0}
+  :lower-fertility
+  {:label "出生率1割減 (感度。ほかは基準と同じ)"
+   :birth-rate 0.00802724}}}

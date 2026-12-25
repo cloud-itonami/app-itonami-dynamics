@@ -1,0 +1,81 @@
+{:model/id :mexico-population-aging
+ :model/as-of "2026-12-25"
+ :model/classification :scenario-not-forecast
+ :model/interpretation "総人口Pと65歳以上Eの2ストック。シナリオであって予測ではない。起点は INEGI の Censo 2020 (基準時刻 2020-03-15) の実測。出生率と死亡率は INEGI の2019年の登録数を起点の人口で割った値。2020年と2021年は感染症で登録の停滞と死亡の急増があったため使わない。純移民は CONAPO の人口調整 (Conciliación Demográfica) の2019年の推計で、出入国を数えた実測ではない。高齢化係数は2010年と2020年の両国勢調査の差から中点法で導出した。米国のモデルとは連結しない。"
+ :model/observed-evidence
+ {:p2020-census {:value 126.014024 :unit :million :note "126,014,024人。うち 6,337,751人は、回答のない住宅の居住者と記入もれの子どもを INEGI が推計した数 (表の注1)" :source "INEGI Censo 2020 tabulado 02"}
+  :e2020 {:value 10.321914 :unit :million :note "65-69歳から100歳以上までの8階級の和。総人口の8.19%。年齢不詳 273,386人は含まない" :source "INEGI Censo 2020 tabulado 02"}
+  :p2010-census {:value 112.336538 :unit :million :note "112,336,538人。基準時刻 2010-06-12" :source "INEGI Censo 2010 tabulado 02B"}
+  :e2010 {:value 6.938913 :unit :million :note "65歳以上の8階級の和。年齢不詳 1,397,406人は含まない" :source "INEGI Censo 2010 tabulado 02B"}
+  :births-2019 {:value 2.092214 :unit :million :note "2019年に登録された出生。過去の年に生まれて2019年に登録された子を含む" :source "INEGI comunicado 129/25 gráfica 1"}
+  :deaths-2019 {:value 0.747784 :unit :million :note "2019年に登録された死亡。うち 729,057 が2019年に起きた" :source "INEGI comunicado 480/20"}
+  :deaths-65plus-2019 {:value 0.420661 :unit :million :note "2019年に登録された死亡のうち65歳以上 (56.3%)" :source "INEGI comunicado 480/20"}
+  :net-migration-2019 {:value -0.169627 :unit :million-per-year :note "2019年の国際純移動 -169,627人 (流入 154,372、流出 323,999)。CONAPO の推計で、残差として自分で計算した値ではない" :source "CONAPO 5_Indicadores_demográficos_proyecciones.xlsx, República Mexicana 2019, MIG_NET_INT"}
+  :registered-births-by-year {:value {2015 2353596 2016 2293708 2017 2234039 2018 2162535 2019 2092214 2020 1629211 2021 1912178 2022 1891388 2023 1820888 2024 1672227} :unit :persons :note "登録年ごと" :source "INEGI comunicado 129/25 gráfica 1"}
+  :registered-deaths-by-year {:value {2015 655688 2016 685766 2017 703047 2018 722611 2019 747784 2020 1086743 2021 1122249 2022 847716 2023 799869 2024 819672} :unit :persons :note "登録年ごと。図の中の数字を目で読んだ" :source "INEGI comunicado 142/25 gráfica 1"}
+  :conapo-mid-2020 {:value 128.20917 :unit :million :note "CONAPO が調整した2020年年央の人口 (65歳以上 9,860,625人)。国勢調査の数とは合わせず、起点に使わない" :source "CONAPO 5_Indicadores_demográficos_proyecciones.xlsx, República Mexicana 2020"}
+  :unmeasured
+  {:net-migration-count {:value :unmeasured :note "出入国を数えた純移民。読んだ資料にはなく、CONAPO の推計を使った"}
+   :elder-net-migration {:value :unmeasured :note "65歳以上だけの純移民。モデルは E に移民を入れない"}
+   :births-occurred-2019 {:value :unmeasured :note "2019年に生まれた子の確定数。登録は数年遅れて続く。読んだ資料では登録年の数だけを使った"}
+   :age-of-not-stated {:value :unmeasured :note "年齢不詳 (2010年 1,397,406人、2020年 273,386人) の本当の年齢"}}}
+ :model/source-pins
+ [{:name "INEGI Censo de Población y Vivienda 2020, Tabulados del Cuestionario Básico, Población (cpv2020_b_eum_01_poblacion.xlsx)" :url "https://www.inegi.org.mx/contenidos/programas/ccpv/2020/tabulados/cpv2020_b_eum_01_poblacion.xlsx" :version "Fecha de elaboración 25/01/2021" :fetched "2026-12-24T22:44:59Z" :sha256 "387965e04fa3aa0494fdd35a6e6fd16f2da02f35a87289955f2f9df8a6c5f39d" :bytes 495180 :used-for "2020年の総人口と5歳階級 (tabulado 02)、従属人口指数 (tabulado 04)"}
+  {:name "INEGI Censo de Población y Vivienda 2010, Tabulados del Cuestionario Básico, Población 2 (01_02B_ESTATAL.pdf)" :url "https://www.inegi.org.mx/contenidos/programas/ccpv/2010/tabulados/Basico/01_02B_ESTATAL.pdf" :version "Censo 2010" :fetched "2026-12-24T22:45:24Z" :sha256 "a1b7f58cf6cc16ede3b8b84f4d6e081678e6d0d10968b8acd856bf6f7f1da7d1" :bytes 8896505 :used-for "2010年の総人口と5歳階級 (1ページ、Estados Unidos Mexicanos)"}
+  {:name "INEGI Red Nacional de Metadatos, Censo de Población y Vivienda 2010 (catalog 71)" :url "https://www.inegi.org.mx/rnm/index.php/catalog/71/study-description" :version "読んだ時点の版" :fetched "2026-12-24T22:49:29Z" :sha256 "b423e406d247d4b330fa7c40bf91df86fbcd9d0658879c9ae220eca0bab2180d" :bytes 156287 :used-for "2010年の基準時刻 (2010-06-12 0時)"}
+  {:name "INEGI Comunicado de prensa, resultados del Censo 2020 (ResultCenso2020_Nal.pdf)" :url "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2021/EstSociodemo/ResultCenso2020_Nal.pdf" :version "2021" :fetched "2026-12-24T22:48:45Z" :sha256 "dd6e864891c3af8353b6491f66a1a60bb9e2650b93147aa312692f65234244d2" :bytes 319498 :used-for "2020年の基準時刻 (2020-03-15 0時)、総人口の照合"}
+  {:name "INEGI Comunicado de prensa 129/25, Estadística de Nacimientos Registrados 2024 (enr2024_CP.pdf)" :url "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/enr/enr2024_CP.pdf" :version "2025-09-25" :fetched "2026-12-24T22:46:10Z" :sha256 "5f4ebd1d842c9084659481ab8a51b6570ae3bbf2948f2e890cc3a996a7cab330" :bytes 326323 :used-for "2015-2024年の登録出生数 (gráfica 1)"}
+  {:name "INEGI Comunicado de prensa 480/20, Defunciones registradas 2019 (DefuncionesRegistradas2019.pdf)" :url "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2020/EstSociodemo/DefuncionesRegistradas2019.pdf" :version "2020-10-29" :fetched "2026-12-24T22:49:17Z" :sha256 "43d054bb606ad0a852b3cb2b3399c63fb359bc9aa8684a087270b8493296e535" :bytes 1426294 :used-for "2019年の登録死亡 747,784、うち65歳以上 420,661、2019年に起きた死亡 729,057"}
+  {:name "INEGI Comunicado de prensa 142/25, Estadísticas de Defunciones Registradas 2024 (EDR2024-def_CP.pdf)" :url "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/edr/EDR2024-def_CP.pdf" :version "2025-11-10" :fetched "2026-12-24T22:46:13Z" :sha256 "cd558347f20a7785dcc6d189ed052d8638b37cb1a4ab5528b96409cdb95fda76" :bytes 281257 :used-for "2015-2024年の登録死亡数 (gráfica 1、図の数字を目で読んだ)"}
+  {:name "CONAPO Conciliación Demográfica 1950-2019 y Proyecciones 2020-2070 (ConDem50a19_ProyPob20a70.zip、中の 5_Indicadores_demográficos_proyecciones.xlsx)" :url "https://conapo.segob.gob.mx/work/models/CONAPO/pry23/DB/ConDem50a19_ProyPob20a70.zip" :version "2023" :fetched "2026-12-24T22:45:52Z" :sha256 "ddcf182a05888672806f43113cf9405f17ef4cb410e8f5e4017067d160b1c19b" :bytes 80454093 :used-for "República Mexicana の 2019年と2020年の行: MIG_NET_INT、POB_MIT_AÑO、POB_65_MAS、NAC、DEF"}]
+ :model/raw-persons
+ {:2020 {:total 126014024 :0-4 10047365 :5-9 10764379 :10-14 10943540 :15-19 10806690 :20-24 10422095 :25-29 9993001 :30-34 9420827 :35-39 9020276 :40-44 8503586 :45-49 7942413 :50-54 7037532 :55-59 5695958 :60-64 4821062 :65-69 3645077 :70-74 2647340 :75-79 1814582 :80-84 1175364 :85-89 659245 :90-94 266806 :95-99 95205 :100+ 18295 :not-stated 273386}
+  :2010 {:total 112336538 :0-4 10528322 :5-9 11047537 :10-14 10939937 :15-19 11026112 :20-24 9892271 :25-29 8788177 :30-34 8470798 :35-39 8292987 :40-44 7009226 :45-49 5928730 :50-54 5064291 :55-59 3895365 :60-64 3116466 :65-69 2317265 :70-74 1873934 :75-79 1245483 :80-84 798936 :85-89 454164 :90-94 164924 :95-99 65732 :100+ 18475 :not-stated 1397406}}
+ ;; Machine-readable parameter status and stock units (AWAI-3366).
+ ;; Rules: docs/parameter-status.md. Check: bb test/parameter_status_check.cljc
+ :model/stocks
+ {:P {:name "総人口" :initial :p0 :unit :million-persons}
+  :E {:name "65歳以上人口" :initial :e0 :unit :million-persons}}
+ :model/parameter-status
+ {:common
+    {:p0 {:status :measured :sources [:p2020-census] :basis [:census]}
+     :e0 {:status :measured :sources [:e2020] :basis [:census]}
+     :birth-rate {:status :derived :sources [:births-2019] :formula [:/ {:evidence :births-2019} {:param :p0}] :basis [:births-deaths]}
+     :death-rate {:status :derived :sources [:deaths-2019] :formula [:/ {:evidence :deaths-2019} {:param :p0}] :basis [:births-deaths]}
+     :net-migration {:status :derived :sources [:net-migration-2019] :basis [:net-migration]}
+     :aging-coef {:status :derived :basis [:aging-coef]}
+     :elder-death-multiple {:status :assumed :basis [:elder-death-multiple]}}
+  :scenarios
+   {:no-migration
+    {:net-migration {:status :assumed :basis [:no-migration]}}
+    :lower-fertility
+    {:birth-rate {:status :assumed :basis [:lower-fertility]}}}}
+ :model/status-basis
+ {:census {:in [:model/interpretation]
+    :text "起点は INEGI の Censo 2020 (基準時刻 2020-03-15) の実測"}
+  :births-deaths {:in [:model/interpretation]
+    :text "出生率と死亡率は INEGI の2019年の登録数を起点の人口で割った値"}
+  :net-migration {:in [:model/interpretation]
+    :text "純移民は CONAPO の人口調整 (Conciliación Demográfica) の2019年の推計"}
+  :aging-coef {:in [:model/interpretation]
+    :text "高齢化係数は2010年と2020年の両国勢調査の差から中点法で導出した"}
+  :elder-death-multiple {:in [:file "examples/mexico-population-aging.md"]
+    :text "高齢死亡倍率 3.0 は Tier A/B 共通の仮定"}
+  :no-migration {:in [:scenarios :no-migration :label]
+    :text "感度"}
+  :lower-fertility {:in [:scenarios :lower-fertility :label]
+    :text "感度"}}
+ :common
+ {:p0 126.014024 :e0 10.321914 :dt 0.05 :sim-years 10
+  :checkpoints-years [0 1 5 10]
+  :birth-rate 0.01660303 :death-rate 0.00593413 :net-migration -0.169627
+  :aging-coef 0.00452615 :elder-death-multiple 3.0}
+ :scenarios
+ {:baseline-2019-rates
+  {:label "2019年の率を固定 (出生16.60‰・死亡5.93‰・純移民 -0.170M/年)"}
+  :no-migration
+  {:label "純移民ゼロ (感度。ほかは基準と同じ)"
+   :net-migration 0.0}
+  :lower-fertility
+  {:label "出生率1割減 (感度。ほかは基準と同じ)"
+   :birth-rate 0.01494273}}}

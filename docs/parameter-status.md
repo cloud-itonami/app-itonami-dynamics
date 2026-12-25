@@ -1,7 +1,7 @@
 # パラメータの状態と stock の単位 (AWAI-3366)
 
 このファイルは `bb test/parameter_status_check.cljc --table` の出力。手で編集しない。
-`examples/*-scenarios.edn` 28 件のすべてのパラメータについて、状態と、その根拠にした文を並べる。
+`examples/*-scenarios.edn` 31 件のすべてのパラメータについて、状態と、その根拠にした文を並べる。
 
 ## 形式
 
@@ -31,11 +31,11 @@
 
 | 状態 | 件数 |
 |---|---|
-| measured | 73 |
-| derived | 69 |
-| assumed | 190 |
+| measured | 75 |
+| derived | 85 |
+| assumed | 199 |
 | unknown | 12 |
-| 計 | 344 |
+| 計 | 371 |
 
 ## stock の単位
 
@@ -53,6 +53,8 @@
 | china-population-aging | E | 65歳以上人口 | million-persons | 初期値 `:e0` の出典 `:e65-2024` の単位 million |
 | corruption-discretion-accountability | C | 汚職 | share-0-to-1 | 「汚職取引の占有率 (0..1)」 |
 | corruption-discretion-accountability | H | 隠蔽 | share-0-to-1 | 「隠蔽能力 (資金・結束・ノウハウ、0..1)」 |
+| egypt-population-aging | P | 総人口 | million-persons | 初期値 `:p0` の出典 `:p2025` の単位 million |
+| egypt-population-aging | E | 65歳以上人口 | million-persons | 初期値 `:e0` の出典 `:e2025` の単位 million |
 | europe-aging | P | 総人口 | million-persons | 初期値 `:p0` の出典 `:p2024` の単位 million |
 | europe-aging | E | 65歳以上人口 | million-persons | 初期値 `:e0` の出典 `:e65-2024` の単位 million |
 | france-population-aging | P | 総人口 | million-persons | 初期値 `:p0` の出典 なし。ファイル内の人口の単位 million |
@@ -78,6 +80,8 @@
 | kotoba-network-effect | Independent_Compute_Nodes | independent compute nodes | nodes | 「node weight * all compute nodes」 |
 | kotoba-network-effect | Verified_Receipts | verified receipts | receipts | 「receipt weight * verified receipts」 |
 | kotoba-network-effect | Entrant_Equivalent_Assets | entrant equivalent assets | barrier-asset-units | 「Barrier_Asset_Units / entrant replication throughput」 |
+| mexico-population-aging | P | 総人口 | million-persons | 初期値 `:p0` の出典 `:p2020-census` の単位 million |
+| mexico-population-aging | E | 65歳以上人口 | million-persons | 初期値 `:e0` の出典 `:e2020` の単位 million |
 | netherlands-population-aging | P | 総人口 | million-persons | 初期値 `:p0` の出典 `:p2024` の単位 million |
 | netherlands-population-aging | E | 65歳以上人口 | million-persons | 初期値 `:e0` の出典 `:e2024` の単位 million |
 | nigeria-population-aging | P | 総人口 | million-persons | 初期値 `:p0` の出典 `:p2022` の単位 million |
@@ -86,6 +90,8 @@
 | okinawa-population-aging | E | 65歳以上人口 | thousand-persons | 初期値 `:e0` の出典 `:e-share-2024` の単位 percent |
 | pakistan-population-aging | P | 総人口 | million-persons | 初期値 `:p0` の出典 `:p2023-detailed` の単位 million |
 | pakistan-population-aging | E | 65歳以上人口 | million-persons | 初期値 `:e0` の出典 `:e2023` の単位 million |
+| russia-population-aging | P | 総人口 | million-persons | 初期値 `:p0` の出典 `:p2023` の単位 million |
+| russia-population-aging | E | 65歳以上人口 | million-persons | 初期値 `:e0` の出典 `:e2023` の単位 million |
 | singapore-population-aging | P | 在住人口 | thousand-persons | 初期値 `:p0` の出典 `:p2024` の単位 thousand |
 | singapore-population-aging | E | 65歳以上人口 | thousand-persons | 初期値 `:e0` の出典 `:e2024` の単位 thousand |
 | spain-rent-burden | R | 家賃指数 | index-2024-is-100 | 「2024年を基準 (=100)」 |
@@ -214,6 +220,20 @@
 | democratic-full | monopoly | 0.25 | assumed | なし | 「以下はすべて明示した感度仮定」 `:model/observed-evidence :coefficients :source` |
 | democratic-full | norm | 0.15 | assumed | なし | 「以下はすべて明示した感度仮定」 `:model/observed-evidence :coefficients :source` |
 | democratic-full | shield | 0.25 | assumed | なし | 「以下はすべて明示した感度仮定」 `:model/observed-evidence :coefficients :source` |
+
+### egypt-population-aging
+
+| 範囲 | パラメータ | 値 | 状態 | 照合 | 根拠 |
+|---|---|---|---|---|---|
+| common | aging-coef | 0.00409756 | derived | なし | 「高齢化係数は CAPMAS の2022年と2025年の推計の差から中点法で導出した」 `:model/interpretation` |
+| common | birth-rate | 0.01809733 | derived | 式 | 「出生率と死亡率は2025年の登録数を起点の人口で割った値」 `:model/interpretation` |
+| common | death-rate | 0.00565423 | derived | 式 | 「出生率と死亡率は2025年の登録数を起点の人口で割った値」 `:model/interpretation` |
+| common | e0 | 6.356423 | derived | 一致 | 「起点はエジプト中央動員統計局 (CAPMAS) の推計人口」 `:model/interpretation` |
+| common | elder-death-multiple | 3.0 | assumed | なし | 「高齢死亡倍率 3.0 は Tier A/B 共通の仮定」 `examples/egypt-population-aging.md` |
+| common | net-migration | -0.057305 | derived | 一致 | 「国連の推計 (UN WPP 2024) の2025年の値を使い、これは見通しで実測ではない」 `:model/interpretation` |
+| common | p0 | 107.868296 | derived | 一致 | 「起点はエジプト中央動員統計局 (CAPMAS) の推計人口」 `:model/interpretation` |
+| no-migration | net-migration | 0.0 | assumed | なし | 「感度」 `:scenarios :no-migration :label` |
+| lower-fertility | birth-rate | 0.0162876 | assumed | なし | 「感度」 `:scenarios :lower-fertility :label` |
 
 ### europe-aging
 
@@ -425,6 +445,20 @@
 | upside | stack-network-coefficient | 0.06 | assumed | なし | 「named conservative/base/upside assumptions」 `README.md` |
 | upside | technical-base-units | 100 | assumed | なし | 「named conservative/base/upside assumptions」 `README.md` |
 
+### mexico-population-aging
+
+| 範囲 | パラメータ | 値 | 状態 | 照合 | 根拠 |
+|---|---|---|---|---|---|
+| common | aging-coef | 0.00452615 | derived | なし | 「高齢化係数は2010年と2020年の両国勢調査の差から中点法で導出した」 `:model/interpretation` |
+| common | birth-rate | 0.01660303 | derived | 式 | 「出生率と死亡率は INEGI の2019年の登録数を起点の人口で割った値」 `:model/interpretation` |
+| common | death-rate | 0.00593413 | derived | 式 | 「出生率と死亡率は INEGI の2019年の登録数を起点の人口で割った値」 `:model/interpretation` |
+| common | e0 | 10.321914 | measured | 一致 | 「起点は INEGI の Censo 2020 (基準時刻 2020-03-15) の実測」 `:model/interpretation` |
+| common | elder-death-multiple | 3.0 | assumed | なし | 「高齢死亡倍率 3.0 は Tier A/B 共通の仮定」 `examples/mexico-population-aging.md` |
+| common | net-migration | -0.169627 | derived | 一致 | 「純移民は CONAPO の人口調整 (Conciliación Demográfica) の2019年の推計」 `:model/interpretation` |
+| common | p0 | 126.014024 | measured | 一致 | 「起点は INEGI の Censo 2020 (基準時刻 2020-03-15) の実測」 `:model/interpretation` |
+| no-migration | net-migration | 0.0 | assumed | なし | 「感度」 `:scenarios :no-migration :label` |
+| lower-fertility | birth-rate | 0.01494273 | assumed | なし | 「感度」 `:scenarios :lower-fertility :label` |
+
 ### netherlands-population-aging
 
 | 範囲 | パラメータ | 値 | 状態 | 照合 | 根拠 |
@@ -479,6 +513,20 @@
 | no-migration | net-migration | 0.0 | assumed | 一致 | 「0.0は仮定」 `:scenarios :no-migration :label` |
 | lower-fertility | birth-rate | 0.0243 | assumed | なし | 「感度」 `:scenarios :lower-fertility :label` |
 | faster-aging | aging-coef | 0.002081369 | assumed | なし | 「感度」 `:scenarios :faster-aging :label` |
+
+### russia-population-aging
+
+| 範囲 | パラメータ | 値 | 状態 | 照合 | 根拠 |
+|---|---|---|---|---|---|
+| common | aging-coef | 0.01086981 | derived | なし | 「高齢化係数は国連の推計の2013年と2023年の差から中点法で導出した」 `:model/interpretation` |
+| common | birth-rate | 0.00891916 | derived | 式 | 「出生率と死亡率は国連の推計による2023年の件数を起点の人口で割った値」 `:model/interpretation` |
+| common | death-rate | 0.01234083 | derived | 式 | 「出生率と死亡率は国連の推計による2023年の件数を起点の人口で割った値」 `:model/interpretation` |
+| common | e0 | 24.149875 | derived | 一致 | 「起点は国連の推計による2023年7月1日の人口」 `:model/interpretation` |
+| common | elder-death-multiple | 3.0 | assumed | なし | 「高齢死亡倍率 3.0 は Tier A/B 共通の仮定」 `examples/russia-population-aging.md` |
+| common | net-migration | 0.027807 | derived | 一致 | 「純移民は国連の推計の2023年の値」 `:model/interpretation` |
+| common | p0 | 145.4405 | derived | 一致 | 「起点は国連の推計による2023年7月1日の人口」 `:model/interpretation` |
+| no-migration | net-migration | 0.0 | assumed | なし | 「感度」 `:scenarios :no-migration :label` |
+| lower-fertility | birth-rate | 0.00802724 | assumed | なし | 「感度」 `:scenarios :lower-fertility :label` |
 
 ### singapore-population-aging
 
