@@ -1,6 +1,6 @@
 {
   "schema": "awai-repo-ci.v1",
-  "image": "awai-ci-node24:20261216",
+  "image": "awai-ci-clj24:20261217",
   "jobs": [
     {
       "id": "osdk",
@@ -13,6 +13,27 @@
           "id": "osdk-check",
           "run": "pnpm run check",
           "timeoutSec": 900
+        }
+      ]
+    },
+    {
+      "id": "dynamics",
+      "memoryMiB": 2048,
+      "install": [
+        "./tools/kotoba_classpath.sh --fetch .awai-ci/deps > .awai-ci/classpath"
+      ],
+      "steps": [
+        {
+          "id": "test-suites",
+          "run": ".awai-ci/deps/kotoba/bin/kbb --backend sci --classpath \"src:test:$(cat .awai-ci/classpath)\" test/run_tests.cljc",
+          "env": {
+            "KBB_NO_STDLIB": "1",
+            "KBB_ENGINE": ".awai-ci/deps/org-babashka-nbb/cli.js"
+          }
+        },
+        {
+          "id": "edn-and-provenance-audits",
+          "run": "bb test/examples_edn_check.cljc; bb test/provenance_check.cljc"
         }
       ]
     }
